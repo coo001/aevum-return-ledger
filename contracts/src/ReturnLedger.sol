@@ -70,6 +70,7 @@ contract ReturnLedger is EIP712, ReentrancyGuard {
 
     mapping(bytes32 orderId => Order) private _orders;
     mapping(bytes32 orderId => mapping(bytes32 claimId => Claim)) private _claims;
+    mapping(bytes32 orderId => bytes32[]) private _claimIds;
     mapping(address merchant => Session) private _sessions;
     mapping(address merchant => DailyUsage) private _dailyUsage;
 
@@ -266,23 +267,9 @@ contract ReturnLedger is EIP712, ReentrancyGuard {
         returns (RefundDecision decision)
     {
         Order storage order = _order(orderId);
-        Session storage session = _sessions[order.merchant];
-        if (msg.sender != session.key) revert WrongSessionKey();
-        if (sessionEpoch != session.epoch) revert WrongSessionEpoch();
-        if (session.revoked || block.timestamp >= session.expiresAt) revert InactiveSession();
-        _requireOpenReturns(order);
-        if (msg.sender == order.buyer || msg.sender == order.refundRecipient) revert InvalidSessionKey();
-
-        uint256 spent = getDailySpent(order.merchant);
         Claim storage claim = _claims[orderId][claimId];
-        decision = _refundDecision(order, claim);
-        if (decision == RefundDecision.Executed) {
-            if (claim.amount > session.perClaimCap) {
-                decision = RefundDecision.PerClaimLimit;
-            } else if (spent >= session.dailyCap || claim.amount > session.dailyCap - spent) {
-                decision = RefundDecision.DailyLimit;
-            }
-        }
+        uint256 spent;
+        (decision, spent) = _sessionDecision(order, claim, sessionEpoch);
         if (decision != RefundDecision.Executed) {
             emit RefundRejected(orderId, claimId, msg.sender, sessionEpoch, decision);
             return decision;
@@ -290,6 +277,16 @@ contract ReturnLedger is EIP712, ReentrancyGuard {
 
         _dailyUsage[order.merchant] = DailyUsage(block.timestamp / 1 days, spent + claim.amount);
         _refund(orderId, claimId, order, claim, sessionEpoch);
+    }
+
+    /// @notice Reads the current policy decision. Use the published session key as the eth_call sender.
+    /// @dev Shares authorization and budget checks with executeRefund. Does not call the token.
+    function previewRefund(bytes32 orderId, bytes32 claimId, uint256 sessionEpoch)
+        external
+        view
+        returns (RefundDecision decision)
+    {
+        (decision,) = _sessionDecision(_order(orderId), _claims[orderId][claimId], sessionEpoch);
     }
 
     function approveRefund(bytes32 orderId, bytes32 claimId) external nonReentrant {
@@ -323,6 +320,20 @@ contract ReturnLedger is EIP712, ReentrancyGuard {
         return _claims[orderId][claimId];
     }
 
+    /// @notice Lists up to 20 claim IDs in registration order.
+    function getClaimIds(bytes32 orderId, uint256 offset)
+        external
+        view
+        returns (bytes32[] memory ids, uint256 total)
+    {
+        bytes32[] storage all = _claimIds[orderId];
+        total = all.length;
+        uint256 count = offset < total ? total - offset : 0;
+        if (count > 20) count = 20;
+        ids = new bytes32[](count);
+        for (uint256 i; i < count; ++i) ids[i] = all[offset + i];
+    }
+
     function getSession(address merchant) external view returns (Session memory) {
         return _sessions[merchant];
     }
@@ -354,6 +365,7 @@ contract ReturnLedger is EIP712, ReentrancyGuard {
         if (amount == 0 || amount > _remaining(order)) revert InvalidAmount();
 
         claim.amount = amount;
+        _claimIds[orderId].push(claimId);
         emit RefundRequested(orderId, claimId, order.buyer, amount);
     }
 
@@ -380,6 +392,27 @@ contract ReturnLedger is EIP712, ReentrancyGuard {
         if (claim.executed) return RefundDecision.AlreadyRefunded;
         if (claim.amount > _remaining(order)) return RefundDecision.InsufficientEscrow;
         return RefundDecision.Executed;
+    }
+
+    function _sessionDecision(Order storage order, Claim storage claim, uint256 sessionEpoch)
+        private
+        view
+        returns (RefundDecision decision, uint256 spent)
+    {
+        Session storage session = _sessions[order.merchant];
+        if (msg.sender != session.key) revert WrongSessionKey();
+        if (sessionEpoch != session.epoch) revert WrongSessionEpoch();
+        if (session.revoked || block.timestamp >= session.expiresAt) revert InactiveSession();
+        _requireOpenReturns(order);
+        if (msg.sender == order.buyer || msg.sender == order.refundRecipient) revert InvalidSessionKey();
+
+        spent = getDailySpent(order.merchant);
+        decision = _refundDecision(order, claim);
+        if (decision != RefundDecision.Executed) return (decision, spent);
+        if (claim.amount > session.perClaimCap) return (RefundDecision.PerClaimLimit, spent);
+        if (spent >= session.dailyCap || claim.amount > session.dailyCap - spent) {
+            return (RefundDecision.DailyLimit, spent);
+        }
     }
 
     function _refund(

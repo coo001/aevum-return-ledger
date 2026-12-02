@@ -298,3 +298,31 @@
   .metrics div:nth-child(even) { border-right: 0; }
   .metrics div:nth-child(-n+2) { border-bottom: 1px solid var(--line); }
 }
+
+.breakable { overflow-wrap: anywhere; }
+.orderDetails { display: grid; gap: .75rem 1.5rem; margin-top: 1rem; }
+.snapshot .orderDetails { grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); }
+.orderDetails dt { color: var(--muted); font-size: .85rem; }
+.orderDetails dd { overflow-wrap: anywhere; margin: .15rem 0 0; }
+.readNote { color: var(--muted); margin-block: .75rem; }
+.claims { display: grid; gap: .75rem; padding: 0; list-style: none; margin-block: .9rem; }
+.claims li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: .3rem .75rem;
+  padding-block: .65rem;
+  border-top: 1px solid var(--line);
+}
+.claims code, .claims small { grid-column: 1 / -1; color: var(--muted); }
+.claims span { text-align: end; }
+.lookup { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; margin-block: .75rem; }
+.lookup label { width: 100%; font-weight: 650; }
+.lookup input {
+  flex: 1 1 14rem;
+  min-width: 0;
+  border: 1px solid var(--line);
+  border-radius: .6rem;
+  padding: .7rem;
+  font: inherit;
+}

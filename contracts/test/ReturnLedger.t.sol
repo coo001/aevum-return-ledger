@@ -316,6 +316,48 @@ contract ReturnLedgerTest is Test {
         ledger.release(orderId);
     }
 
+    function test_previewSharesExecutionPolicyWithoutMovingFundsAndListsClaims() public {
+        _pay(orderId, BUYER, RECIPIENT);
+        _request(orderId, CLAIM_A, 200_000);
+        _request(orderId, CLAIM_B, 150_000);
+        _grant(AGENT, 250_000, 300_000, block.timestamp + 5 minutes);
+
+        (bytes32[] memory ids, uint256 total) = ledger.getClaimIds(orderId, 0);
+        assertEq(total, 2);
+        assertEq(ids.length, 2);
+        assertEq(ids[0], CLAIM_A);
+        assertEq(ids[1], CLAIM_B);
+        (ids, total) = ledger.getClaimIds(orderId, type(uint256).max);
+        assertEq(total, 2);
+        assertEq(ids.length, 0);
+
+        vm.prank(AGENT);
+        assertEq(
+            uint256(ledger.previewRefund(orderId, CLAIM_A, 1)), uint256(ReturnLedger.RefundDecision.Executed)
+        );
+        assertEq(ledger.getDailySpent(MERCHANT), 0);
+        assertFalse(ledger.getClaim(orderId, CLAIM_A).executed);
+        assertEq(token.balanceOf(address(ledger)), PRICE);
+
+        _execute(CLAIM_A);
+        vm.prank(AGENT);
+        assertEq(
+            uint256(ledger.previewRefund(orderId, CLAIM_A, 1)),
+            uint256(ReturnLedger.RefundDecision.AlreadyRefunded)
+        );
+        vm.prank(AGENT);
+        assertEq(
+            uint256(ledger.previewRefund(orderId, CLAIM_B, 1)),
+            uint256(ReturnLedger.RefundDecision.DailyLimit)
+        );
+
+        vm.prank(MERCHANT);
+        ledger.revokeSession();
+        vm.prank(AGENT);
+        vm.expectRevert(ReturnLedger.InactiveSession.selector);
+        ledger.previewRefund(orderId, CLAIM_B, 1);
+    }
+
     function test_policyDeniesUnknownAndAbovePerClaimCapWithoutTransfer() public {
         _pay(orderId, BUYER, RECIPIENT);
         _request(orderId, CLAIM_A, 250_001);

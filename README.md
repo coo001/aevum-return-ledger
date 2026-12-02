@@ -1,4 +1,37 @@
-# Aevum Starter Kit
+# Return Ledger on Aevum
+
+Return Ledger extends this starter with tUSD8 return-window escrow, buyer-signed claims and a revocable merchant refund policy. The [judge guide](./JUDGE.md) covers the seven demo actions, receipt evidence and operating costs.
+
+Set the web server's `RETURN_LEDGER_ADDRESS` to the deployed address on Aevum Testnet (44005), then start the web app. Open `/order/live` and enter a public order ID. The public order route reads the contract with no wallet connection. Demo operators can run `check`, `demo` and `record-deployment` in [the operator CLI](./contracts/script/return_ledger_demo.py). Deployment uses [the Foundry script](./contracts/script/DeployReturnLedger.s.sol) and the official tUSD8 address.
+
+The operator sets `CONTRACTS` to the absolute Foundry project directory, `PF` to the merchant's absolute password file path and `LEDGER` to the address from the deployment receipt.
+
+```sh
+forge script --root "$CONTRACTS" "$CONTRACTS/script/DeployReturnLedger.s.sol:DeployReturnLedger" \
+  --rpc-url https://rpc-test.qday.info --legacy --broadcast \
+  --account aevum-merchant --password-file "$PF"
+forge verify-contract --root "$CONTRACTS" --chain-id 44005 --verifier blockscout \
+  --verifier-url https://explorer-test.qday.info/api \
+  "$LEDGER" "$CONTRACTS/src/ReturnLedger.sol:ReturnLedger"
+```
+
+Use the exact deployment checkout for source verification. [QDay contract verification](https://wiki.qday.info/Knowledge/technical/developer-guide/contract-verification)
+
+The shared package returns typed arguments ready for a relayer. The application supplies a public client, the buyer's wallet client and the user's selected refund terms:
+
+```ts
+import { returnLedgerAbi, signRefundClaim } from "@aevum-kit/aevum";
+
+const args = await signRefundClaim({ client, wallet, account, ledger, orderId, claimId, amount, validBefore });
+const claimCall = { address: ledger, abi: returnLedgerAbi, functionName: "requestRefundWithSignature", args } as const;
+// Pass claimCall to the merchant's selected relayer after user approval.
+```
+
+`signPaymentAuthorization` prepares the same form of arguments for `payWithAuthorization`. `previewRefund` reads a decision using the public session address. The starter Checkout routes and relay are documented below.
+
+---
+
+## Aevum Starter Kit
 
 Everything you need to build and demo a stablecoin app on **QDay Aevum testnet** (chain `44005`):
 

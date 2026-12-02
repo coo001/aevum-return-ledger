@@ -18,8 +18,15 @@ interface ITUSD8 is IERC20 {
 contract AevumForkTest is Test {
     ITUSD8 constant TUSD8 = ITUSD8(0x456569838f1d43009A91ebA4263147Afd7233483);
 
+    function setUp() public {
+        try vm.activeFork() returns (uint256) {
+            assertEq(block.chainid, 44005, "run with --fork-url aevum");
+        } catch {
+            vm.skip(true, "Aevum fork required");
+        }
+    }
+
     function test_realTusd8_domain() public view {
-        assertEq(block.chainid, 44005, "run with --fork-url aevum");
         bytes32 expected = keccak256(
             abi.encode(
                 keccak256(
@@ -75,7 +82,6 @@ contract AevumForkTest is Test {
     }
 
     function test_realTusd8_returnLedgerPaymentClaimAndNetSettlement() public {
-        assertEq(block.chainid, 44005, "run with --fork-url aevum");
         address merchant = makeAddr("ledger-fork-merchant");
         address recipient = makeAddr("ledger-fork-recipient");
         address agent = makeAddr("ledger-fork-agent");

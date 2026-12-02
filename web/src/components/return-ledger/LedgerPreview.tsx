@@ -69,6 +69,7 @@ export function LedgerPreview({ receipt = false, initialStep = 2 }: { receipt?: 
               ? <button className={styles.secondary} type="button" onClick={copyReceipt}>Copy receipt link</button>
               : <Link className={styles.secondary} href={`${receiptPath}?step=${step}`}>Open receipt</Link>}
             <button className={styles.secondary} type="button" onClick={exportCsv}>Export CSV</button>
+            <Link className={styles.secondary} href="/order/live">Find an Aevum order</Link>
           </div>
         </div>
         {copyStatus && <p role="status" className={styles.copyStatus}>{copyStatus}</p>}
