@@ -1,12 +1,14 @@
 import Link from "next/link";
 import { links } from "@aevum-kit/aevum";
 import { demo, demoCsvPath, demoTransactions, deployment, verification } from "@/lib/live-demo";
+import { findLiveReturn } from "@/lib/live-returns";
 import styles from "./preview.module.css";
 
 const integers = new Intl.NumberFormat("en-US");
 const finality = verification.finality_recheck;
 
 export function LiveEvidence({ showOrderLink = false }: { showOrderLink?: boolean }) {
+  const recordedReturn = showOrderLink ? findLiveReturn(deployment.contract) : undefined;
   return (
     <section className={styles.evidence} aria-labelledby="live-evidence-title">
       <div className={styles.snapshotHead}>
@@ -15,6 +17,8 @@ export function LiveEvidence({ showOrderLink = false }: { showOrderLink?: boolea
           {showOrderLink && <>
             <Link className={styles.primary} href="/merchant" prefetch={false}>Try live merchant policy</Link>
             <Link className={styles.secondary} href={demo.order_path} prefetch={false}>Open on-chain order</Link>
+            {recordedReturn && <Link className={styles.secondary} href={`${recordedReturn.order_path}#return-review`}
+              prefetch={false}>Open recorded Aevum return review</Link>}
           </>}
           <a className={styles.secondary} href={deployment.contract_url}>Verified contract</a>
           <a className={styles.secondary} href={demoCsvPath}>Download receipt CSV</a>

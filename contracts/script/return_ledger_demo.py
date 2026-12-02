@@ -220,10 +220,10 @@ def typed_signature(wallet, name, version, verifying_contract, primary, fields):
     return signature
 
 
-def pay_data(wallet, ledger, order, pay_before):
+def pay_data(wallet, ledger, order, pay_before, amount=DEPOSIT):
     nonce = "0x" + "".join(f"{word:064x}" for word in call(ledger, "authorizationNonce(bytes32,address)", order, BUYER))
     sig = typed_signature(wallet, "tUSD8", "2", TOKEN, "ReceiveWithAuthorization", [
-        ("from", "address", BUYER), ("to", "address", ledger), ("value", UINT, DEPOSIT),
+        ("from", "address", BUYER), ("to", "address", ledger), ("value", UINT, amount),
         ("validAfter", UINT, 0), ("validBefore", UINT, pay_before), ("nonce", "bytes32", nonce),
     ])
     r, s, v = "0x" + sig[2:66], "0x" + sig[66:130], int(sig[130:132], 16)
@@ -294,7 +294,10 @@ class Run:
                     writer.writerow({**self.data, **entry, "action": action})
         temporary.replace(self.csv_path)
 
-    def step(self, name, role, make_data, event, indexed, event_data=None, transfer=None, decision=None, precheck=None):
+    def step(
+        self, name, role, make_data, event, indexed, event_data=None, transfer=None,
+        decision=None, precheck=None, verify_outcome=None,
+    ):
         transactions = self.data["transactions"]
         entry = transactions.get(name)
         sender = ROLES[role][1]
@@ -351,6 +354,8 @@ class Run:
         self.save()
         require(entry["receipt_status"] == 1, f"{name} reverted. Inspect {entry['tx_url']}.")
         require(receipt["from"].lower() == sender.lower() and receipt["to"].lower() == self.ledger, f"{name}: unexpected receipt sender or target.")
+        if verify_outcome:
+            event, event_data, transfer, decision = verify_outcome(receipt["logs"])
         log = matched_log(receipt["logs"], self.ledger, event, indexed, event_data)
         transfer_topic = keccak(TRANSFER)
         token_logs = [

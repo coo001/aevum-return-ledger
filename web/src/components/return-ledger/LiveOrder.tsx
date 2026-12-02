@@ -2,11 +2,13 @@ import Link from "next/link";
 import { zeroAddress, type Address, type Hex } from "viem";
 import { addressUrl, links } from "@aevum-kit/aevum";
 import { demo, deployment } from "@/lib/live-demo";
+import { findLiveReturn } from "@/lib/live-returns";
 import { readLedgerOrder } from "@/lib/return-ledger";
 import { LiveEvidence } from "./LiveEvidence";
 import { AgentDecisionLog } from "./AgentDecisionLog";
 import { MerchantPolicyDetails, policyStatus, tokenAmount as amount, utcDate as date } from "./MerchantPolicy";
 import { PreviewShell } from "./PreviewShell";
+import { RecordedReturn } from "./RecordedReturn";
 import { ReturnReview } from "./ReturnReview";
 import styles from "./preview.module.css";
 
@@ -64,6 +66,8 @@ export async function LiveOrder({ ledger, orderId, page, snapshotBlock }: {
     block.timestamp < order.payBefore ? "Awaiting payment" : "Payment expired";
   const path = `/order/${orderId}`;
   const isDemo = orderId === demo.order_id && ledger.toLowerCase() === deployment.contract;
+  const recordedReturn = findLiveReturn(ledger, orderId, block.number);
+  const latestReturn = isDemo && snapshotBlock === undefined ? findLiveReturn(ledger) : undefined;
   const pagePath = (number: bigint) => `${path}?page=${number}&block=${block.number}`;
 
   return (
@@ -96,6 +100,7 @@ export async function LiveOrder({ ledger, orderId, page, snapshotBlock }: {
           <div><dt>{paid ? "Returns close" : "Payment due"}</dt><dd>{date(paid ? order.returnsUntil : order.payBefore)}</dd></div>
         </dl>
       </section>
+      {recordedReturn && <RecordedReturn run={recordedReturn} />}
       <div className={styles.columns}>
         <section className={styles.card}>
           <div className={styles.sectionHead}><h2>Refund decisions</h2>
@@ -125,7 +130,9 @@ export async function LiveOrder({ ledger, orderId, page, snapshotBlock }: {
       </div>
       {isDemo && <>
         <AgentDecisionLog block={block.number} />
-        {snapshotBlock === undefined && <ReturnReview />}
+        {snapshotBlock === undefined && !recordedReturn && (latestReturn
+          ? <RecordedReturn run={latestReturn} linkOrder />
+          : <ReturnReview />)}
         <LiveEvidence />
       </>}
     </PreviewShell>

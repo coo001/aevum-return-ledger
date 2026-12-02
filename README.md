@@ -6,7 +6,7 @@ Return Ledger extends this starter with tUSD8 return-window escrow, buyer-signed
 
 Open **Open on-chain order** on the app home page or use the path below. The wallet-free page queries Aevum over HTTPS. It shows the latest receipt and links the seven observed actions to their historical block snapshots, Explorer receipts and the downloadable CSV.
 
-From the same home page, **Try live merchant policy** opens the demo merchant's current policy, including its per-claim cap, UTC-day usage, generation, expiry and revocation status. The policy page can also look up another merchant or read a historical block. The order's **Agent decision log** links each observed decision to its inputs, reason and receipt. **Try an agent return review** runs sample intake rules in the browser. [Live app](https://aevum-return-ledger.vercel.app) · [Judge guide](./JUDGE.md#agent-return-decisions)
+From the same home page, **Try live merchant policy** opens the demo merchant's current policy, including its per-claim cap, UTC-day usage, generation, expiry and revocation status. The policy page can also look up another merchant or read a historical block. The order's **Agent decision log** links each observed decision to its inputs, reason and receipt. **Open recorded Aevum return review** appears after an operator run is bundled. The review shows the inputs, decision and receipts on the new order. Until then, the original order offers a **Synthetic intake** exercise. [Live app](https://aevum-return-ledger.vercel.app) · [Judge guide](./JUDGE.md#agent-return-decisions)
 
 ```text
 /order/0x223524b27806b15922c9fb2b39990f6ed9d9efc8fd495708212a03be8d7e1fc7
@@ -30,7 +30,15 @@ The contract is `0x39da16012651C453b34703A416053F03Cfd9F472` on chain 44005. Dep
 
 ## Merchant demand
 
-Appriss Retail's 2024 research with Deloitte estimated **$103 billion** in U.S. retail losses from fraudulent returns and claims. That gives merchants a reason to record why refund requests pass or go to review, and to cap automated payouts. It is a retail-wide estimate. Willingness among stablecoin merchants to adopt the workflow and fund escrow remains a pilot hypothesis. [Appriss Retail research release](https://apprissretail.com/news/appriss-retail-annual-research-fraudulent-returns-and-claims-cost-retailers-103b-in-2024/)
+MoonPay Commerce supports direct peer-to-peer checkout with USDC. It directs buyers to the merchant for refunds and gives merchants a transaction dashboard with refunds and CSV export. Shopify Payments also documents wallet-based USDC checkout, merchant payout options and order refunds. These are workflows a wallet-first shop already has to operate. [MoonPay Commerce FAQ](https://support.moonpay.com/en/articles/466267-moonpay-commerce-faqs) · [Shopify USDC checkout and refunds](https://help.shopify.com/en/manual/payments/shopify-payments/local-payment-methods/usdc-payments#refunds-when-accepting-usdc-payments)
+
+A pilot would compare manual review time and order reconciliation before and after adding a capped refund policy, alongside checkout completion and the time each payment stays in escrow. Merchant adoption, willingness to fund escrow and willingness to pay remain open questions.
+
+## Record an operator-funded return
+
+Use `script/live_return.py` with Python 3 and Foundry. The `plan` command reads the Aevum buyer's live balance, gas and proposed amounts without a wallet. `run` takes a unique `--run-id`, the same intake fields, and three operator-owned Foundry accounts and password-file paths. The command help lists the role-specific flags. Each deposit is limited to the available balance and 0.20 tUSD8, with a minimum of 0.02 and a claim for half the deposit. The runner is pinned to this deployment and the three demo addresses.
+
+Matching SKUs with documented damage trigger signed claim registration and a policy check before refund submission. Missing evidence registers a claim for merchant review. An unrecognised SKU ends at intake after the deposit. The outcome and verified transaction receipts are written to the evidence index. Re-run with the same ID and inputs after an interruption. The runner stops at the return decision, so the remaining escrow becomes releasable when the return window closes. [Evidence index](./evidence/live-returns.json) · [Operator script](./script/live_return.py)
 
 ## Run the public read pages locally
 

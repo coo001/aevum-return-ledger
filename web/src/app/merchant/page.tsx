@@ -12,7 +12,9 @@ export const metadata: Metadata = { title: "Merchant policy" };
 
 const demoMerchant = getAddress(demo.preflight.roles.merchant.address);
 
-export default async function Merchant({ searchParams }: PageProps<"/merchant">) {
+export default async function Merchant({ searchParams }: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
   const { address, block } = await searchParams;
   const input = address ?? demoMerchant;
   const ledger = process.env.RETURN_LEDGER_ADDRESS?.trim();
