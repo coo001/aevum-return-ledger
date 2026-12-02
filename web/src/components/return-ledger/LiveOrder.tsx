@@ -1,10 +1,13 @@
 import Link from "next/link";
-import { formatUnits, zeroAddress, type Address, type Hex } from "viem";
-import { addressUrl, links, TUSD8_DECIMALS } from "@aevum-kit/aevum";
+import { zeroAddress, type Address, type Hex } from "viem";
+import { addressUrl, links } from "@aevum-kit/aevum";
 import { demo, deployment } from "@/lib/live-demo";
 import { readLedgerOrder } from "@/lib/return-ledger";
 import { LiveEvidence } from "./LiveEvidence";
+import { AgentDecisionLog } from "./AgentDecisionLog";
+import { MerchantPolicyDetails, policyStatus, tokenAmount as amount, utcDate as date } from "./MerchantPolicy";
 import { PreviewShell } from "./PreviewShell";
+import { ReturnReview } from "./ReturnReview";
 import styles from "./preview.module.css";
 
 const decisionLabels: Record<string, string> = {
@@ -23,12 +26,6 @@ const decisionLabels: Record<string, string> = {
   InvalidSessionKey: "Session key matches the buyer or refund recipient",
   LookupFailed: "Decision unavailable. Reload to retry.",
 };
-
-const UTC = new Intl.DateTimeFormat("en-GB", {
-  timeZone: "UTC", dateStyle: "medium", timeStyle: "medium",
-});
-const date = (seconds: bigint) => seconds > 0n ? `${UTC.format(new Date(Number(seconds) * 1000))} UTC` : "—";
-const amount = (units: bigint) => formatUnits(units, TUSD8_DECIMALS);
 
 export function OrderLookup({ message }: { message?: string }) {
   return (
@@ -62,8 +59,6 @@ export async function LiveOrder({ ledger, orderId, page, snapshotBlock }: {
   const { block, order, session, spent, claims, claimCount } = state;
   const paid = order.buyer !== zeroAddress;
   const remaining = paid ? order.amount - order.refunded : 0n;
-  const policy = session.key === zeroAddress ? "No session" : session.revoked ? "Revoked" :
-    block.timestamp >= session.expiresAt ? "Expired" : "Active";
   const orderStatus = order.released ? "Settled" : paid ?
     block.timestamp < order.returnsUntil ? "Returns open" : "Ready to settle" :
     block.timestamp < order.payBefore ? "Awaiting payment" : "Payment expired";
@@ -106,17 +101,16 @@ export async function LiveOrder({ ledger, orderId, page, snapshotBlock }: {
           <div className={styles.sectionHead}><h2>Refund decisions</h2>
             {snapshotBlock !== undefined && <Link href={path} prefetch={false}>View latest</Link>}
           </div>
-          <p className={styles.readNote}>Contract policy at this block. A permitted refund still requires a successful token transfer.</p>
+          <p className={styles.readNote}>Claim status and contract eligibility at this block. Eligible refunds still require a successful token transfer.</p>
           {claimCount === 0n ? <p>No claims registered.</p> :
             claims.length === 0 ? <p>No claims on this page. <Link href={pagePath(1n)}>Open first page</Link></p> :
             <ul className={styles.claims}>{claims.map((claim) => (
               <li key={claim.claimId}>
                 <strong>{amount(claim.amount)} tUSD8</strong>
-                <span>{claim.decision === "InactiveSession" && session.revoked
+                <span>{claim.executed ? "Refund completed" : claim.decision === "InactiveSession" && session.revoked
                   ? "Session revoked"
-                  : decisionLabels[claim.decision] ?? "Decision unavailable"}</span>
+                  : decisionLabels[claim.decision ?? ""] ?? "Decision unavailable"}</span>
                 <code className={styles.breakable}>{claim.claimId}</code>
-                {claim.executed && claim.decision !== "AlreadyRefunded" && <small>Refund completed</small>}
               </li>
             ))}</ul>}
           {claimCount > 20n && <div className={styles.actions}>
@@ -125,17 +119,15 @@ export async function LiveOrder({ ledger, orderId, page, snapshotBlock }: {
           </div>}
         </section>
         <section className={styles.card}>
-          <div className={styles.sectionHead}><h2>Merchant policy</h2><span>{policy}</span></div>
-          {session.key !== zeroAddress && <dl className={styles.orderDetails}>
-            <div><dt>Session key</dt><dd><a href={addressUrl(session.key)}>{session.key}</a></dd></div>
-            <div><dt>Per-claim cap</dt><dd>{amount(session.perClaimCap)} tUSD8</dd></div>
-            <div><dt>Daily usage (UTC)</dt><dd>{amount(spent)} / {amount(session.dailyCap)} tUSD8</dd></div>
-            <div><dt>Generation</dt><dd>{String(session.epoch)}</dd></div>
-            <div><dt>Expires</dt><dd>{date(session.expiresAt)}</dd></div>
-          </dl>}
+          <div className={styles.sectionHead}><h2>Merchant policy</h2><span>{policyStatus(state)}</span></div>
+          <MerchantPolicyDetails session={session} spent={spent} />
         </section>
       </div>
-      {isDemo && <LiveEvidence />}
+      {isDemo && <>
+        <AgentDecisionLog block={block.number} />
+        {snapshotBlock === undefined && <ReturnReview />}
+        <LiveEvidence />
+      </>}
     </PreviewShell>
   );
 }

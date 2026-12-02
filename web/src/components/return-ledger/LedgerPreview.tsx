@@ -143,7 +143,7 @@ export function LedgerPreview({ receipt = false, initialStep = 2, evidence }: {
             </dl>
             <div className={styles.usageLabel}><span>Used today</span><strong>{amount(spent)} / {amount(dayCap)}</strong></div>
             <meter min={0} max={dayCap} value={spent} aria-label="Merchant daily refund usage" />
-            <Link href="/merchant">View merchant controls</Link>
+            <Link href="/merchant" prefetch={false}>View on-chain merchant policy</Link>
           </section>
 
           <section className={styles.card} aria-labelledby="signatures-title">

@@ -4,6 +4,7 @@ import { demo, demoCsvPath, demoTransactions, deployment, verification } from "@
 import styles from "./preview.module.css";
 
 const integers = new Intl.NumberFormat("en-US");
+const finality = verification.finality_recheck;
 
 export function LiveEvidence({ showOrderLink = false }: { showOrderLink?: boolean }) {
   return (
@@ -11,7 +12,10 @@ export function LiveEvidence({ showOrderLink = false }: { showOrderLink?: boolea
       <div className={styles.snapshotHead}>
         <div><h2 id="live-evidence-title">Aevum testnet evidence</h2><span>{demo.run_id}</span></div>
         <div className={styles.actions}>
-          {showOrderLink && <Link className={styles.primary} href={demo.order_path} prefetch={false}>Open on-chain order</Link>}
+          {showOrderLink && <>
+            <Link className={styles.primary} href="/merchant" prefetch={false}>Try live merchant policy</Link>
+            <Link className={styles.secondary} href={demo.order_path} prefetch={false}>Open on-chain order</Link>
+          </>}
           <a className={styles.secondary} href={deployment.contract_url}>Verified contract</a>
           <a className={styles.secondary} href={demoCsvPath}>Download receipt CSV</a>
         </div>
@@ -40,9 +44,9 @@ export function LiveEvidence({ showOrderLink = false }: { showOrderLink?: boolea
         <Link href={demo.transactions.register_auto_claim.snapshot_path} prefetch={false}>Order before the automatic refund</Link>
       </p>
       <p className={styles.readNote}>
-        RPC finalized block at {verification.observed_at_utc.slice(11, 19)} UTC on {verification.observed_at_utc.slice(0, 10)}{" "}
-        was <a href={`${links.explorer}/block/${verification.finalized_block}`}>{integers.format(verification.finalized_block)}</a>.
-        {" "}Settlement finality was {verification.settlement_finalized ? "observed" : "pending"} at that check.
+        RPC finalized block at {finality.observed_at_utc.slice(11, 19)} UTC on {finality.observed_at_utc.slice(0, 10)}{" "}
+        was <a href={`${links.explorer}/block/${finality.finalized_block}`}>{integers.format(finality.finalized_block)}</a>.
+        {" "}Settlement finality was {finality.settlement_finalized ? "observed" : "pending"} at that check.
         {" "}<a href={verification.explorer_api_url}>Blockscout source verification</a>
       </p>
     </section>

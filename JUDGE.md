@@ -2,7 +2,9 @@
 
 On Aevum Testnet, a buyer signs a tUSD8 deposit and two refund claims. The merchant authorizes an agent to settle claims within per-claim and daily limits. The contract holds the order balance through the return window and releases the remainder to the merchant.
 
-## Open the testnet order
+## Try the live app
+
+From the home page, click **Try live merchant policy**. Open **At automatic refund review** and **After revocation** to compare session authority and UTC-day usage using the same public RPC. No wallet is required. The historical blocks preserve that UTC day's usage even after a new day begins. [Live app](https://aevum-return-ledger.vercel.app) · [Merchant policy](https://aevum-return-ledger.vercel.app/merchant)
 
 In the web app, select **Open on-chain order** or append the path below to the app URL. The page reads Aevum state without a wallet. The latest receipt shows **1.20 tUSD8 deposited, 0.35 refunded, 0.85 settled, and 0 in escrow**.
 
@@ -29,7 +31,19 @@ Open **Snapshot** beside a transaction to inspect the order at its included bloc
 
 The duration is operator submission to observed receipt. The seven actions used 726,294 gas and all 11 run transactions used 1,183,867 gas (0.001183867 tQDAY at 1 gwei), with four setup transactions for order creation, policy grant and registration of the two signed claims. The buyer sent no transactions and paid zero gas. The two denials are successful transactions with audit events and zero tUSD8 transfer logs. After revocation, the policy read returned `InactiveSession` at block 4,669,491.
 
-All 11 run receipts and the deployment receipt matched the Aevum RPC on recheck. At 08:09:46 UTC the node's `finalized` block was **4,664,830**, below the settlement block **4,669,759**. The table records successful receipt inclusion. Node finality for settlement was pending at that observation. [Finalized block observed](https://explorer-test.qday.info/block/4664830) · [Run journal](./evidence/demo-live-20261202-a.json) · [CSV with all 11 receipts and snapshot paths](./evidence/demo-live-20261202-a.csv)
+All 11 run receipts and the deployment receipt matched the Aevum RPC on recheck. The node reported `finalized` at **4,676,200** on 2026-12-02 at 11:19:24 UTC, past the settlement block **4,669,759**. [Finalized block observed](https://explorer-test.qday.info/block/4676200) · [Run journal](./evidence/demo-live-20261202-a.json) · [CSV with all 11 receipts and snapshot paths](./evidence/demo-live-20261202-a.csv)
+
+## Agent return decisions
+
+Open **Agent decision log** on the order receipt. The recorded Aevum run used buyer-signed claims and contract rules to gate the agent's attempts. Each log entry links to its claim, block snapshot and event receipt.
+
+| Agent input | Why the contract allowed or refused execution | Recorded result |
+|---|---|---|
+| Buyer-signed 0.20 tUSD8 claim; active session; 0.00 used | The return window was open and 0.20 fit both the 0.25 per-claim cap and 0.30 UTC-day cap. | 0.20 to the fixed refund recipient. [RefundExecuted](https://explorer-test.qday.info/tx/0x3f6df0026761bb476bc8b8d49379e7329487ed1e8b3c4bd2f97e6536ee84ddae) |
+| Buyer-signed 0.15 tUSD8 claim; 0.20 used | The request fit the per-claim cap, but 0.20 + 0.15 exceeded the 0.30 daily cap. | Zero moved. The merchant later approved the same claim manually. [RefundRejected · DailyLimit](https://explorer-test.qday.info/tx/0x8e4fd5445ee7711b97b447f569880ee7605a8869aafe6bc7ed3afdb4a8db7d39) |
+| First 0.20 tUSD8 claim ID submitted again | The claim had already been paid. | Zero moved. [RefundRejected · AlreadyRefunded](https://explorer-test.qday.info/tx/0xb34cf468c967b9f652a0426de8a9aa3a85d5dfe6efd280cef0b4e2f4f28c3126) |
+
+On the latest receipt, **Try an agent return review** runs intake rules on synthetic items, reasons and evidence summaries. A matching damaged item with documented evidence yields a refund recommendation. Missing evidence goes to the merchant for review, and a mismatched item is refused. These examples run in the browser and model the upstream review that would precede a buyer-signed claim. On-chain execution remains subject to the merchant policy, the signed amount and the fixed recipient.
 
 ## Operating costs
 
@@ -46,5 +60,7 @@ Compare a merchant wallet that directly transfers tUSD8 refunds with one that de
 The Aevum run used 138,540 gas to grant policy, 94,031–111,131 gas per signed claim registration and 172,338 gas for the automatic refund. At 1 gwei, the first eligible claim cost 0.000283469 tQDAY for registration and execution, with a separate 0.000138540 tQDAY policy grant. Direct transfers in the comparison are a workflow baseline. The filmable example ties up 1.20 tUSD8 initially, falling to 0.85 tUSD8 after both refunds. For a deployed merchant, a simple funding-cost approximation is average daily sales × return-window days × annual funding rate ÷ 365, per day, before adjusting for refunds.
 
 NRF and Happy Returns estimated that 19.3% of online sales would be returned in 2025. This is retail context. Adoption and willingness to fund escrow among stablecoin merchants remain hypotheses. [NRF 2025 Retail Returns Landscape](https://nrf.com/research/2025-retail-returns-landscape)
+
+Appriss Retail's 2024 research with Deloitte estimated **$103 billion** in U.S. retail losses from fraudulent returns and claims. The estimate motivates explicit review rules and caps for automatic refunds. A merchant pilot would measure manual review rate, reconciliation time and how long funds stay in escrow. [Appriss Retail research release](https://apprissretail.com/news/appriss-retail-annual-research-fraudulent-returns-and-claims-cost-retailers-103b-in-2024/)
 
 The merchant can manually approve registered claims up to the order's available balance. The contract relies on an upstream return verification process and token availability. A relayer can delay a signed claim. The buyer can submit a direct claim using tQDAY before the return window closes.

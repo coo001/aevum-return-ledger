@@ -20,7 +20,7 @@ export function PreviewShell({
           </Link>
           <nav className={styles.nav} aria-label="Return Ledger">
             <Link href="/" aria-current={active === "demo" ? "page" : undefined}>Demo</Link>
-            <Link href="/merchant" aria-current={active === "merchant" ? "page" : undefined}>Merchant</Link>
+            <Link href="/merchant" prefetch={false} aria-current={active === "merchant" ? "page" : undefined}>Merchant</Link>
             <Link href={receiptPath} aria-current={active === "receipt" ? "page" : undefined}>Receipt</Link>
           </nav>
           <span className={styles.network}><i aria-hidden="true" /> Aevum · Testnet</span>

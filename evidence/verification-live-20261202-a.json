@@ -18,5 +18,11 @@
   "finalized_block_hash": "0x3d2005f56a9a9f2d5d09c8cc72fc9ec1f81d14eda39960c2055ebb86a63d7650",
   "settlement_block": 4669759,
   "settlement_finalized": false,
+  "finality_recheck": {
+    "observed_at_utc": "2026-12-02T11:19:24Z",
+    "finalized_block": 4676200,
+    "finalized_block_hash": "0x24ee6cc63158401b8bcd6f37fc608b0e81969238617082e768e4eddc88b655f9",
+    "settlement_finalized": true
+  },
   "matching_receipts": 12
 }

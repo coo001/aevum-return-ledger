@@ -6,6 +6,8 @@ Return Ledger extends this starter with tUSD8 return-window escrow, buyer-signed
 
 Open **Open on-chain order** on the app home page or use the path below. The wallet-free page queries Aevum over HTTPS. It shows the latest receipt and links the seven observed actions to their historical block snapshots, Explorer receipts and the downloadable CSV.
 
+From the same home page, **Try live merchant policy** opens the demo merchant's current policy, including its per-claim cap, UTC-day usage, generation, expiry and revocation status. The policy page can also look up another merchant or read a historical block. The order's **Agent decision log** links each observed decision to its inputs, reason and receipt. **Try an agent return review** runs sample intake rules in the browser. [Live app](https://aevum-return-ledger.vercel.app) · [Judge guide](./JUDGE.md#agent-return-decisions)
+
 ```text
 /order/0x223524b27806b15922c9fb2b39990f6ed9d9efc8fd495708212a03be8d7e1fc7
 ```
@@ -22,13 +24,17 @@ Open **Open on-chain order** on the app home page or use the path below. The wal
 | [Revoke session](https://explorer-test.qday.info/tx/0xe4ae6a6c81770f2a09e0d69039e3656262c14540a8158257b2ad47f226206441) | 0.00 | 49,870 | 2.76 | 4,669,491 |
 | [Settlement](https://explorer-test.qday.info/tx/0x8c0b43a28b9c18b4d5cc0230c3d69f8abe2163a6de85ca0929333957195deaf4) | 0.85 | 98,477 | 2.82 | 4,669,759 |
 
-Receipt timings include submission and polling. On 2026-12-02 at 08:09:46 UTC the RPC reported `finalized` at **4,664,830**, while settlement was included at **4,669,759**. Settlement finality was pending at that check. [Verification record](./evidence/verification-live-20261202-a.json)
+Receipt timings include submission and polling. On 2026-12-02 at 11:19:24 UTC the RPC reported `finalized` at **4,676,200**, past the settlement block **4,669,759**. [Verification record](./evidence/verification-live-20261202-a.json)
 
 The contract is `0x39da16012651C453b34703A416053F03Cfd9F472` on chain 44005. Deployment block **4,669,424**, source commit `8fd047de25e229e234ab74181c6b81c902e369d2`. Blockscout reported full source verification with Solidity 0.8.24 and Shanghai. [Verified source](https://explorer-test.qday.info/address/0x39da16012651c453b34703a416053f03cfd9f472?tab=contract) · [Blockscout API](https://explorer-test.qday.info/api/v2/smart-contracts/0x39da16012651c453b34703a416053f03cfd9f472) · [Deployment tx](https://explorer-test.qday.info/tx/0x0cad0ac2228e0f66d805752e416eb3cec009929d001c6acbb690cdd01dfc1661) · [Deployment JSON](./evidence/deployment-0x39da16012651c453b34703a416053f03cfd9f472.json)
 
-## Run the public order page locally
+## Merchant demand
 
-Use Node 22+ and the repository's pnpm workspace, from the repository root. Set only the public address for the Return Ledger order reader.
+Appriss Retail's 2024 research with Deloitte estimated **$103 billion** in U.S. retail losses from fraudulent returns and claims. That gives merchants a reason to record why refund requests pass or go to review, and to cap automated payouts. It is a retail-wide estimate. Willingness among stablecoin merchants to adopt the workflow and fund escrow remains a pilot hypothesis. [Appriss Retail research release](https://apprissretail.com/news/appriss-retail-annual-research-fraudulent-returns-and-claims-cost-retailers-103b-in-2024/)
+
+## Run the public read pages locally
+
+Use Node 22+ and the repository's pnpm workspace, from the repository root. The Return Ledger order and merchant pages use the public deployment address.
 
 ```sh
 pnpm install --frozen-lockfile

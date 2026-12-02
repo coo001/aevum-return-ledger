@@ -144,7 +144,7 @@
 .secondary { border: 1px solid #c8d7ca; color: var(--green); background: var(--white); }
 .secondary:hover { background: #edf4e9; }
 .secondary:disabled { opacity: .55; cursor: default; }
-.primary { background: var(--forest); color: var(--white); border: 1px solid var(--forest); }
+.primary, .canvas a.primary { background: var(--forest); color: var(--white); border: 1px solid var(--forest); }
 .primary:hover { background: var(--green); }
 .copyStatus { margin-top: .5rem; color: var(--green); font-size: .88rem; }
 
@@ -252,23 +252,7 @@
 .signatures { margin: .65rem 0 0; }
 .signatures div:last-child, .policyLimits div:last-child { border-bottom: 0; }
 
-.policyForm, .formFields { display: grid; gap: 1rem; }
-.policyForm { margin-top: 1rem; }
-.formFields { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.policyForm label { display: grid; gap: .4rem; color: var(--green); font-weight: 650; }
-.policyForm input {
-  width: 100%;
-  padding: .6rem .7rem;
-  border: 1px solid #bccfbf;
-  border-radius: .55rem;
-  background: #fbfcfa;
-  color: var(--ink);
-  font: inherit;
-}
-.formHint, .disclosure { font-size: .88rem; color: var(--muted); }
-.card > .formHint { margin: .65rem 0 .85rem; }
-.formError { color: #872713; }
-.disclosure { margin-top: 1.25rem; }
+.disclosure { margin-top: 1.25rem; font-size: .88rem; color: var(--muted); }
 .footer {
   display: flex;
   flex-wrap: wrap;
@@ -337,3 +321,25 @@
   font-variant-numeric: tabular-nums;
 }
 .evidenceTable thead { color: var(--muted); }
+
+.decisionList, .reviewInputs {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  gap: .85rem;
+  margin-block: .9rem;
+}
+.decisionList { list-style: none; padding: 0; }
+.decisionList li {
+  background: #f4f7f3;
+  border: 1px solid var(--line);
+  border-radius: .8rem;
+  padding: .9rem;
+  min-width: 0;
+}
+.decisionList h3 { font-size: 1.1rem; }
+.decisionList dt, .reviewInputs dt { color: var(--muted); font-size: .85rem; }
+.decisionList dd, .reviewInputs dd { margin: 0; }
+.decisionList dl > div, .decisionList .actions, .decisionList details { margin-top: .65rem; }
+.decisionList .actions, .decisionList details { font-size: .87rem; }
+.decisionList summary { cursor: pointer; }
+.actions button[aria-pressed="true"] { background: #eaf1e5; border-color: var(--green); }
