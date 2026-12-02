@@ -9,7 +9,7 @@ import { GitHubIcon } from "./Icons";
 import { useNetwork } from "@/lib/network";
 
 const links = [
-  { href: "/", label: "Setup" },
+  { href: "/setup", label: "Setup" },
   { href: "/checkout", label: "Checkout" },
   { href: "/activity", label: "Activity" },
   { href: "/docs", label: "Docs" },
@@ -19,19 +19,20 @@ export function Header() {
   const pathname = usePathname();
   const { isConnected, chainId } = useAccount();
   const { net, select, switchingTo, switchError } = useNetwork();
+  if (pathname === "/" || pathname === "/merchant" || pathname.startsWith("/order/")) return null;
   const wrongNetwork = isConnected && chainId !== net.chain.id && !switchingTo;
 
   return (
     <>
       <header className="topbar">
         <div className="shell">
-          <Link href="/" className="brand">
+          <Link href="/setup" className="brand">
             <span className="brand-mark" aria-hidden="true" />
             <span className="brand-name">Aevum Starter Kit</span>
           </Link>
           <nav className="nav" aria-label="Main">
             {links.map((l) => {
-              const active = l.href === "/" ? pathname === "/" : pathname.startsWith(l.href);
+              const active = pathname.startsWith(l.href);
               return (
                 <Link key={l.href} href={l.href} aria-current={active ? "page" : undefined}>
                   {l.label}
