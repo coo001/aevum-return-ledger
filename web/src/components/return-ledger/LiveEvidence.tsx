@@ -1,0 +1,50 @@
+import Link from "next/link";
+import { links } from "@aevum-kit/aevum";
+import { demo, demoCsvPath, demoTransactions, deployment, verification } from "@/lib/live-demo";
+import styles from "./preview.module.css";
+
+const integers = new Intl.NumberFormat("en-US");
+
+export function LiveEvidence({ showOrderLink = false }: { showOrderLink?: boolean }) {
+  return (
+    <section className={styles.evidence} aria-labelledby="live-evidence-title">
+      <div className={styles.snapshotHead}>
+        <div><h2 id="live-evidence-title">Aevum testnet evidence</h2><span>{demo.run_id}</span></div>
+        <div className={styles.actions}>
+          {showOrderLink && <Link className={styles.primary} href={demo.order_path} prefetch={false}>Open on-chain order</Link>}
+          <a className={styles.secondary} href={deployment.contract_url}>Verified contract</a>
+          <a className={styles.secondary} href={demoCsvPath}>Download receipt CSV</a>
+        </div>
+      </div>
+      <div className={styles.tableScroll} role="region" aria-label="Demo receipt measurements" tabIndex={0}>
+        <table className={styles.evidenceTable}>
+          <thead>
+            <tr><th scope="col">Transaction</th><th scope="col">tUSD8 moved</th><th scope="col">Gas used</th>
+              <th scope="col">To receipt (s)</th><th scope="col">Included block</th><th scope="col">Order state</th></tr>
+          </thead>
+          <tbody>
+            {demoTransactions.map((tx) => (
+              <tr key={tx.tx_hash}>
+                <th scope="row"><a href={tx.tx_url}>{tx.label}</a></th>
+                <td>{Number(tx.moved_tusd8).toFixed(2)}</td>
+                <td>{integers.format(tx.gas_used)}</td>
+                <td>{tx.submitted_to_receipt_seconds.toFixed(2)}</td>
+                <td>{integers.format(tx.block)}</td>
+                <td><Link href={tx.snapshot_path} prefetch={false} aria-label={`Order after ${tx.label.toLowerCase()}`}>Snapshot</Link></td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p className={styles.readNote}>
+        <Link href={demo.transactions.register_auto_claim.snapshot_path} prefetch={false}>Order before the automatic refund</Link>
+      </p>
+      <p className={styles.readNote}>
+        RPC finalized block at {verification.observed_at_utc.slice(11, 19)} UTC on {verification.observed_at_utc.slice(0, 10)}{" "}
+        was <a href={`${links.explorer}/block/${verification.finalized_block}`}>{integers.format(verification.finalized_block)}</a>.
+        {" "}Settlement finality was {verification.settlement_finalized ? "observed" : "pending"} at that check.
+        {" "}<a href={verification.explorer_api_url}>Blockscout source verification</a>
+      </p>
+    </section>
+  );
+}

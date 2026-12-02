@@ -1,0 +1,22 @@
+{
+  "observed_at_utc": "2026-12-02T08:09:46Z",
+  "chain_id": 44005,
+  "contract": "0x39da16012651c453b34703a416053f03cfd9f472",
+  "explorer_api_url": "https://explorer-test.qday.info/api/v2/smart-contracts/0x39da16012651c453b34703a416053f03cfd9f472",
+  "name": "ReturnLedger",
+  "is_verified": true,
+  "is_fully_verified": true,
+  "verified_at_utc": "2026-12-02T08:01:27.762336Z",
+  "compiler_version": "v0.8.24+commit.e11b9ed9",
+  "evm_version": "shanghai",
+  "source_path": "src/ReturnLedger.sol",
+  "source_commit": "8fd047de25e229e234ab74181c6b81c902e369d2",
+  "source_sha256": "b65548f098b0c48bb65c35abae187ef7b15f7861519942a585c50ee1e059881b",
+  "rpc_url": "https://rpc-test.qday.info",
+  "latest_block": 4669931,
+  "finalized_block": 4664830,
+  "finalized_block_hash": "0x3d2005f56a9a9f2d5d09c8cc72fc9ec1f81d14eda39960c2055ebb86a63d7650",
+  "settlement_block": 4669759,
+  "settlement_finalized": false,
+  "matching_receipts": 12
+}

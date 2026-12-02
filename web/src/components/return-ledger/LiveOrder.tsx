@@ -1,7 +1,9 @@
 import Link from "next/link";
 import { formatUnits, zeroAddress, type Address, type Hex } from "viem";
 import { addressUrl, links, TUSD8_DECIMALS } from "@aevum-kit/aevum";
+import { demo, deployment } from "@/lib/live-demo";
 import { readLedgerOrder } from "@/lib/return-ledger";
+import { LiveEvidence } from "./LiveEvidence";
 import { PreviewShell } from "./PreviewShell";
 import styles from "./preview.module.css";
 
@@ -66,6 +68,7 @@ export async function LiveOrder({ ledger, orderId, page, snapshotBlock }: {
     block.timestamp < order.returnsUntil ? "Returns open" : "Ready to settle" :
     block.timestamp < order.payBefore ? "Awaiting payment" : "Payment expired";
   const path = `/order/${orderId}`;
+  const isDemo = orderId === demo.order_id && ledger.toLowerCase() === deployment.contract;
   const pagePath = (number: bigint) => `${path}?page=${number}&block=${block.number}`;
 
   return (
@@ -82,7 +85,7 @@ export async function LiveOrder({ ledger, orderId, page, snapshotBlock }: {
           <div><h2>{orderStatus}</h2><span>{date(block.timestamp)}</span></div>
           <div className={styles.actions}>
             <a href={`${links.explorer}/block/${block.number}`}>Block {String(block.number)}</a>
-            <a href={addressUrl(ledger)}>Contract</a>
+            <a href={isDemo ? deployment.contract_url : addressUrl(ledger)}>Contract</a>
             <Link href="/order/live">Find an order</Link>
           </div>
         </div>
@@ -132,6 +135,7 @@ export async function LiveOrder({ ledger, orderId, page, snapshotBlock }: {
           </dl>}
         </section>
       </div>
+      {isDemo && <LiveEvidence />}
     </PreviewShell>
   );
 }

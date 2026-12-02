@@ -2,7 +2,65 @@
 
 Return Ledger extends this starter with tUSD8 return-window escrow, buyer-signed claims and a revocable merchant refund policy. The [judge guide](./JUDGE.md) covers the seven demo actions, receipt evidence and operating costs.
 
-Set the web server's `RETURN_LEDGER_ADDRESS` to the deployed address on Aevum Testnet (44005), then start the web app. Open `/order/live` and enter a public order ID. The public order route reads the contract with no wallet connection. Demo operators can run `check`, `demo` and `record-deployment` in [the operator CLI](./contracts/script/return_ledger_demo.py). Deployment uses [the Foundry script](./contracts/script/DeployReturnLedger.s.sol) and the official tUSD8 address.
+## Inspect the testnet demo
+
+Open **Open on-chain order** on the app home page or use the path below. The wallet-free page queries Aevum over HTTPS. It shows the latest receipt and links the seven observed actions to their historical block snapshots, Explorer receipts and the downloadable CSV.
+
+```text
+/order/0x223524b27806b15922c9fb2b39990f6ed9d9efc8fd495708212a03be8d7e1fc7
+```
+
+**Run `live-20261202-a`** · 1.20 tUSD8 deposited, 0.20 automatically refunded, 0.15 manually refunded, 0.85 settled, and 0 left in escrow. The daily-cap and duplicate denials moved zero tUSD8. [Journal](./evidence/demo-live-20261202-a.json) · [Full CSV](./evidence/demo-live-20261202-a.csv)
+
+| Representative transaction | tUSD8 moved | Gas used | To receipt (s) | Included block |
+|---|---:|---:|---:|---:|
+| [Deposit](https://explorer-test.qday.info/tx/0x28cf26316b0454d1c7b6f6d4777ac3c819465104ba97acac7646a65980512463) | 1.20 | 191,377 | 2.87 | 4,669,460 |
+| [Automatic refund](https://explorer-test.qday.info/tx/0x3f6df0026761bb476bc8b8d49379e7329487ed1e8b3c4bd2f97e6536ee84ddae) | 0.20 | 172,338 | 3.05 | 4,669,469 |
+| [Daily cap denial](https://explorer-test.qday.info/tx/0x8e4fd5445ee7711b97b447f569880ee7605a8869aafe6bc7ed3afdb4a8db7d39) | 0.00 | 63,598 | 2.98 | 4,669,478 |
+| [Duplicate denial](https://explorer-test.qday.info/tx/0xb34cf468c967b9f652a0426de8a9aa3a85d5dfe6efd280cef0b4e2f4f28c3126) | 0.00 | 54,468 | 2.97 | 4,669,483 |
+| [Merchant approval](https://explorer-test.qday.info/tx/0xd6e4b319062587e9a7dd096a05e83de7bdee8b160525f03899a6342782ae2b9a) | 0.15 | 96,166 | 3.07 | 4,669,487 |
+| [Revoke session](https://explorer-test.qday.info/tx/0xe4ae6a6c81770f2a09e0d69039e3656262c14540a8158257b2ad47f226206441) | 0.00 | 49,870 | 2.76 | 4,669,491 |
+| [Settlement](https://explorer-test.qday.info/tx/0x8c0b43a28b9c18b4d5cc0230c3d69f8abe2163a6de85ca0929333957195deaf4) | 0.85 | 98,477 | 2.82 | 4,669,759 |
+
+Receipt timings include submission and polling. On 2026-12-02 at 08:09:46 UTC the RPC reported `finalized` at **4,664,830**, while settlement was included at **4,669,759**. Settlement finality was pending at that check. [Verification record](./evidence/verification-live-20261202-a.json)
+
+The contract is `0x39da16012651C453b34703A416053F03Cfd9F472` on chain 44005. Deployment block **4,669,424**, source commit `8fd047de25e229e234ab74181c6b81c902e369d2`. Blockscout reported full source verification with Solidity 0.8.24 and Shanghai. [Verified source](https://explorer-test.qday.info/address/0x39da16012651c453b34703a416053f03cfd9f472?tab=contract) · [Blockscout API](https://explorer-test.qday.info/api/v2/smart-contracts/0x39da16012651c453b34703a416053f03cfd9f472) · [Deployment tx](https://explorer-test.qday.info/tx/0x0cad0ac2228e0f66d805752e416eb3cec009929d001c6acbb690cdd01dfc1661) · [Deployment JSON](./evidence/deployment-0x39da16012651c453b34703a416053f03cfd9f472.json)
+
+## Run the public order page locally
+
+Use Node 22+ and the repository's pnpm workspace, from the repository root. Set only the public address for the Return Ledger order reader.
+
+```sh
+pnpm install --frozen-lockfile
+pnpm --filter web build
+RETURN_LEDGER_ADDRESS=0x39da16012651C453b34703A416053F03Cfd9F472 pnpm --filter web start
+```
+
+Open `http://localhost:3000` and follow the on-chain order link. `/order/live` accepts any Return Ledger order ID on the configured contract. The home page also includes a labeled synthetic walkthrough. [Vercel settings](#deploy-the-web-app-to-vercel)
+
+## How Return Ledger works
+
+```mermaid
+sequenceDiagram
+    participant Buyer
+    participant Relayer as Merchant relayer / agent
+    participant Ledger as ReturnLedger on Aevum
+    participant Merchant
+    participant Receipt as Public order page
+    Merchant->>Ledger: Create order and grant capped session
+    Buyer-->>Relayer: EIP-3009 payment authorization
+    Relayer->>Ledger: Deposit tUSD8 into order escrow
+    Buyer-->>Relayer: EIP-712 refund claim
+    Relayer->>Ledger: Register signed claim and request execution
+    Ledger-->>Buyer: Send refund to fixed recipient if policy permits
+    Merchant->>Ledger: Approve held claim or revoke session
+    Merchant->>Ledger: Release remainder after return window
+    Receipt->>Ledger: Read order, session and claim decisions at one block
+```
+
+Buyer signatures fix the amount and refund recipient. One merchant policy applies to all of that merchant's orders, with a per-claim cap, shared UTC-day allowance, expiry and revocation. A merchant can approve a registered claim within available escrow before the deadline. The read page calls `previewRefund` with the public session address. The buyer can submit a direct claim with tQDAY if a relayer delays submission.
+
+The operator CLI provides `check`, `demo` and `record-deployment`. Deployment uses a Foundry script pinned to official tUSD8. [Operator CLI](./contracts/script/return_ledger_demo.py) · [Foundry deployment](./contracts/script/DeployReturnLedger.s.sol)
 
 The operator sets `CONTRACTS` to the absolute Foundry project directory, `PF` to the merchant's absolute password file path and `LEDGER` to the address from the deployment receipt.
 
@@ -10,9 +68,9 @@ The operator sets `CONTRACTS` to the absolute Foundry project directory, `PF` to
 forge script --root "$CONTRACTS" "$CONTRACTS/script/DeployReturnLedger.s.sol:DeployReturnLedger" \
   --rpc-url https://rpc-test.qday.info --legacy --broadcast \
   --account aevum-merchant --password-file "$PF"
-forge verify-contract --root "$CONTRACTS" --chain-id 44005 --verifier blockscout \
+(cd "$CONTRACTS" && forge verify-contract --chain-id 44005 --verifier blockscout \
   --verifier-url https://explorer-test.qday.info/api \
-  "$LEDGER" "$CONTRACTS/src/ReturnLedger.sol:ReturnLedger"
+  "$LEDGER" src/ReturnLedger.sol:ReturnLedger)
 ```
 
 Use the exact deployment checkout for source verification. [QDay contract verification](https://wiki.qday.info/Knowledge/technical/developer-guide/contract-verification)
@@ -28,6 +86,14 @@ const claimCall = { address: ledger, abi: returnLedgerAbi, functionName: "reques
 ```
 
 `signPaymentAuthorization` prepares the same form of arguments for `payWithAuthorization`. `previewRefund` reads a decision using the public session address. The starter Checkout routes and relay are documented below.
+
+### Operating limits
+
+1. Funds stay in escrow through the return window. Signed claims depend on upstream item-return verification and timely relay.
+2. A merchant can approve eligible registered claims outside the agent caps. Automated authority is a contract-level session, with independent merchant approval controls and smart-account/identity integrations outside this build.
+3. tUSD8 transfer availability determines whether an allowed refund or release can complete. The contract offers direct claim submission and retry on transfer failure.
+4. Merchant demand and willingness to escrow sales are untested. A pilot would measure checkout completion, manual review share, escrow duration and reconciliation time. Token compatibility, recovery and a contract audit are prerequisites for mainnet evaluation.
+
 
 ---
 
@@ -146,7 +212,7 @@ Then set `NEXT_PUBLIC_CHECKOUT_AEVUM` in `web/.env.local` and add `aevum` to `NE
 
 > Use a wallet made only for testing. Never paste a private key into chat, an issue, or a committed file.
 
-**Contract verification:** the explorer's verifier isn't working yet, so `forge verify-contract` will fail for now. Put your contract addresses and a link to the source (the exact commit) in your README and submission instead. The command, for when it's back:
+**Contract verification:** use Blockscout with the exact deployment checkout. The example below is for the starter Checkout.
 
 ```bash
 forge verify-contract <address> src/Checkout.sol:Checkout --chain-id 44005 \
@@ -157,30 +223,13 @@ forge verify-contract <address> src/Checkout.sol:Checkout --chain-id 44005 \
 
 ## Deploy the web app to Vercel
 
-Deploy your contract first ([above](#deploy-to-aevum-testnet)), then:
+Import the fork containing this build and its `evidence/` files into Vercel. The Git root is the application workspace and the Vercel Root Directory is **`web`**. Enable **Include source files outside of the Root Directory in the Build Step** so Vercel can use the root pnpm lockfile, `packages/aevum` and the evidence files. Use the **Next.js** preset with default install, build and output settings, and select Node **22.x** or **24.x**. [Vercel monorepo setup](https://vercel.com/docs/monorepos) · [Shared source setting](https://vercel.com/docs/monorepos/monorepo-faq)
 
-[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fqday-io%2Faevum-starter-kit&root-directory=web&project-name=aevum-starter-kit&repository-name=aevum-starter-kit&env=NEXT_PUBLIC_NETWORKS%2CNEXT_PUBLIC_CHECKOUT_AEVUM%2CTRUSTED_IP_HEADER&envDefaults=%7B%22NEXT_PUBLIC_NETWORKS%22%3A%22aevum%22%2C%22TRUSTED_IP_HEADER%22%3A%22x-vercel-forwarded-for%22%7D&envDescription=Your%20Checkout%20address%20from%20%60make%20deploy-aevum%60.%20Add%20RELAYER_PRIVATE_KEY%20later%20in%20Project%20Settings%20to%20turn%20on%20gasless%20checkout.&envLink=https%3A%2F%2Fgithub.com%2Fqday-io%2Faevum-starter-kit%23deploy-the-web-app-to-vercel)
-
-The button copies this repo into your GitHub account and creates a Vercel project with **Root Directory** `web`. It asks for:
-
-| Variable | Value |
+| Production variable | Value |
 |---|---|
-| `NEXT_PUBLIC_NETWORKS` | `aevum` (prefilled). Keep it to `aevum` online: with `fork` or `local`, visitors get a "Local fork" option that points at *their own* 127.0.0.1. |
-| `NEXT_PUBLIC_CHECKOUT_AEVUM` | Your Checkout address from `make deploy-aevum`. |
-| `TRUSTED_IP_HEADER` | `x-vercel-forwarded-for` (prefilled). The relayer rate-limits on this header, which Vercel sets and visitors can't fake. |
+| `RETURN_LEDGER_ADDRESS` | `0x39da16012651C453b34703A416053F03Cfd9F472` |
 
-Optional, in **Project Settings → Environment Variables** (then redeploy):
-
-| Variable | Value |
-|---|---|
-| `RELAYER_PRIVATE_KEY` | Turns on gasless checkout. A **fresh** wallet with a little tQDAY, never one that holds anything else, and never an anvil key (the relayer refuses those on Aevum). Mark it Sensitive. |
-| `NEXT_PUBLIC_DEPLOY_BLOCK_AEVUM` | Your deploy block. The Activity page starts scanning there. |
-| `NEXT_PUBLIC_WC_PROJECT_ID` | Enables WalletConnect (mobile wallets). Free at [cloud.reown.com](https://cloud.reown.com). |
-| `NEXT_PUBLIC_REPO_URL` | Your repo, for the Docs page's Source link. |
-
-Doing it by hand instead: **Add New → Project**, import your repo, set **Root Directory** to `web`, add the variables above, and deploy. Keep the whole repo connected (not just `web/`): the app imports `packages/aevum` through the pnpm workspace, and Vercel reads `pnpm-lock.yaml` at the repo root.
-
-> **The relayer's limits live in memory.** On Vercel each function instance has its own copy, so they slow down an attacker but don't stop one. Keep only a little tQDAY in the relayer, and move the limits to a shared store (for example Upstash Redis) if your app gets real traffic.
+The address is public. The Return Ledger order reader uses the public Aevum RPC. Its transaction submissions run in the operator CLI. Leave the optional starter Checkout relayer unconfigured for this deployment. After deploying, open the production domain in a signed-out session and confirm that the actual order, historical snapshots and CSV load. [Vercel deployment protection](https://vercel.com/docs/deployment-protection)
 
 ---
 
@@ -241,7 +290,7 @@ Code to read, in order:
 | **anvil hides it** | A plain `anvil --fork-url` runs Cancun, so bad bytecode passes local tests. | Always add `--hardfork shanghai` (the Makefile does). |
 | **1,000-block log limit** | `eth_getLogs` over more than 1,000 blocks fails. | Use `getLogsChunked` from `@aevum-kit/aevum`. Store your deploy block and start from there. |
 | **No WebSocket RPC** | `watchContractEvent` over WS won't connect. | Poll over HTTPS (viem's default for `http()` transports). |
-| **Explorer verification** | Not working yet. | See [Deploy](#deploy-to-aevum-testnet). |
+| **Explorer verification** | Blockscout serves verified ReturnLedger source. | See [testnet evidence](#inspect-the-testnet-demo). |
 | **Legacy transactions** | The kit's scripts and relayer send legacy (type 0) transactions, the same as QDay's own faucet. | `--legacy` in `forge script`, `type: "legacy"` in viem. |
 
 ---
@@ -250,18 +299,23 @@ Code to read, in order:
 
 ```
 contracts/            Foundry project
-  src/Checkout.sol      the example contract
+  src/ReturnLedger.sol  order escrow, signed claims and scoped refund policy
+  src/Checkout.sol      the starter example contract
   src/mocks/MockUSD8.sol  local tUSD8 stand-in (anyone can mint)
   test/                 unit tests + test/fork (real tUSD8 on a fork)
-  script/Deploy.s.sol   deploys to anvil, a fork or Aevum
+  script/DeployReturnLedger.s.sol  Aevum Return Ledger deployment
+  script/Deploy.s.sol   starter Checkout deployment
 packages/aevum/       chain config, ABIs, EIP-3009 typed data, getLogsChunked
 web/                  Next.js app (wagmi + RainbowKit)
-  src/app/page.tsx        Setup check
+  src/app/page.tsx        walkthrough and Aevum evidence
+  src/app/order/         public Return Ledger receipt and contract decision views
+  src/app/setup/         starter setup check
   src/app/checkout/       standard + gasless checkout
   src/app/receipts/       receipt read from the chain
   src/app/activity/       Paid events, read in 1,000-block chunks
   src/app/api/relay/      gasless relayer (server-side)
   src/app/globals.css     every color and font; edit to rebrand
+evidence/             testnet receipts and source/finality verification
 examples/             runnable TypeScript scripts
 tools/check-shanghai.mjs  fails the build on Cancun-only opcodes
 LICENSE, NOTICE.md     MIT license and third-party licenses

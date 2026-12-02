@@ -109,7 +109,7 @@
   font-size: .85rem;
 }
 
-.snapshot, .card {
+.snapshot, .card, .evidence {
   background: var(--white);
   border: 1px solid var(--line);
   border-radius: 1.2rem;
@@ -326,3 +326,14 @@
   padding: .7rem;
   font: inherit;
 }
+
+.evidence { margin-block: 1.15rem; }
+.tableScroll { margin-block: .9rem; overflow-x: auto; }
+.evidenceTable { width: 100%; border-collapse: collapse; text-align: left; font-size: .88rem; }
+.evidenceTable th, .evidenceTable td {
+  border-bottom: 1px solid var(--line);
+  padding: .55rem .75rem .55rem 0;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.evidenceTable thead { color: var(--muted); }

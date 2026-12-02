@@ -1,14 +1,18 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { PreviewShell } from "./PreviewShell";
 import { amount, claimCap, dayCap, deposit, receiptPath, sampleEvents, sampleOrder, tokenAddress } from "./sample";
 import styles from "./preview.module.css";
 
 const lastStep = sampleEvents.length - 1;
 
-export function LedgerPreview({ receipt = false, initialStep = 2 }: { receipt?: boolean; initialStep?: number }) {
+export function LedgerPreview({ receipt = false, initialStep = 2, evidence }: {
+  receipt?: boolean;
+  initialStep?: number;
+  evidence?: ReactNode;
+}) {
   const [step, setStep] = useState(initialStep);
   const [copyStatus, setCopyStatus] = useState("");
   const current = sampleEvents[step];
@@ -58,12 +62,13 @@ export function LedgerPreview({ receipt = false, initialStep = 2 }: { receipt?: 
             ? "A public receipt for the payment, each refund decision, and the merchant’s final proceeds."
             : "Follow one tUSD8 order through refundable escrow, agent decisions, and net settlement."}</p>
         </div>
-        <span className={styles.localTag}>Local simulation</span>
+        {receipt && <span className={styles.localTag}>Local simulation</span>}
       </div>
 
+      {evidence}
       <section className={styles.snapshot} aria-label="Order balances">
         <div className={styles.snapshotHead}>
-          <div><h2>Order RL-1042</h2><span>Sample receipt</span></div>
+          <div><h2>Order RL-1042</h2><span>Synthetic walkthrough</span></div>
           <div className={styles.actions}>
             {receipt
               ? <button className={styles.secondary} type="button" onClick={copyReceipt}>Copy receipt link</button>
