@@ -2,7 +2,7 @@
 
 Return Ledger holds each tUSD8 order in escrow through its return window. Buyers sign refund claims, a capped and revocable agent session pays the small ones, and the merchant approves or rejects the rest. Every decision lands on one public order receipt.
 
-**[Demo video (2:50)](https://youtu.be/7-XDT6ZkvWA)** · **[Live app](https://aevum-return-ledger.vercel.app)** · [Judge guide](./JUDGE.md) · [Verified contract](https://explorer-test.qday.info/address/0x39da16012651c453b34703a416053f03cfd9f472?tab=contract) · [Receipt index](./evidence/live-order-receipts.md)
+**[Demo video (2:50)](https://youtu.be/XkUZxKwvCio)** · **[Live app](https://aevum-return-ledger.vercel.app)** · [Judge guide](./JUDGE.md) · [Verified contract](https://explorer-test.qday.info/address/0x39da16012651c453b34703a416053f03cfd9f472?tab=contract) · [Receipt index](./evidence/live-order-receipts.md)
 
 ## Four recorded orders on Aevum Testnet
 
@@ -47,7 +47,7 @@ The contract is `0x39da16012651C453b34703A416053F03Cfd9F472` on chain 44005. Dep
 
 ## Live intake run `v6-live-20261203`
 
-Order `0xa89ba69fa081e7e3985af163dffd2299e57f58b5dad47ea645a16df6302eaa9d` deposited 0.20 tUSD8. The operator runner matched the SKU, found documented damage, and registered the buyer-signed claim. The contract paid 0.10 tUSD8 to the fixed recipient. [Order receipt](https://aevum-return-ledger.vercel.app/order/0xa89ba69fa081e7e3985af163dffd2299e57f58b5dad47ea645a16df6302eaa9d#return-review) · [Demo video](https://youtu.be/7-XDT6ZkvWA)
+Order `0xa89ba69fa081e7e3985af163dffd2299e57f58b5dad47ea645a16df6302eaa9d` deposited 0.20 tUSD8. The operator runner matched the SKU, found documented damage, and registered the buyer-signed claim. The contract paid 0.10 tUSD8 to the fixed recipient. [Order receipt](https://aevum-return-ledger.vercel.app/order/0xa89ba69fa081e7e3985af163dffd2299e57f58b5dad47ea645a16df6302eaa9d#return-review) · [Demo video](https://youtu.be/XkUZxKwvCio)
 
 | Transaction | Event | Included block | tUSD8 moved |
 |---|---|---:|---:|
