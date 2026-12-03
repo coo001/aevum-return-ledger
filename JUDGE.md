@@ -47,7 +47,7 @@ Open **Recorded Aevum execution** on the v6 order to inspect the demo intake, ru
 
 ## Live intake run `v6-live-20261203`
 
-Order `0xa89ba69fa081e7e3985af163dffd2299e57f58b5dad47ea645a16df6302eaa9d` deposited 0.20 tUSD8. The operator runner matched the SKU, found documented damage, and registered the buyer-signed claim. The contract paid 0.10 tUSD8 to the fixed recipient. [Order receipt](https://aevum-return-ledger.vercel.app/order/0xa89ba69fa081e7e3985af163dffd2299e57f58b5dad47ea645a16df6302eaa9d#return-review) · [v6 demo video](https://youtu.be/2ousP4Gi-CQ)
+Order `0xa89ba69fa081e7e3985af163dffd2299e57f58b5dad47ea645a16df6302eaa9d` deposited 0.20 tUSD8. The operator runner matched the SKU, found documented damage, and registered the buyer-signed claim. The contract paid 0.10 tUSD8 to the fixed recipient. [Order receipt](https://aevum-return-ledger.vercel.app/order/0xa89ba69fa081e7e3985af163dffd2299e57f58b5dad47ea645a16df6302eaa9d#return-review) · [v6 demo video](https://youtu.be/7-XDT6ZkvWA)
 
 | Transaction | Event | Included block | tUSD8 moved |
 |---|---|---:|---:|
