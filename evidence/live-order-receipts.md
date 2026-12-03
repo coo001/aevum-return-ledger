@@ -27,17 +27,23 @@ Order `0xb6bd28d8c3b0e33a34d6125e2733491a179298d69b6da03e80935062b0a5a5db` · he
 | [deposit](https://explorer-test.qday.info/tx/0x8566f7ed43d521e367e9d32feeb93cda4924c041d5380f154e14cea359f3d3a4) | `Paid` | 4,733,512 | 0.200000 | 174,277 | 0.000174277 |
 | [register claim](https://explorer-test.qday.info/tx/0x0e7681dad8a0e08a4ebb00726d4be04b4eda7df785bafb9a8b8ba03713737c7c) | `RefundRequested` | 4,733,516 | 0.000000 | 111,131 | 0.000111131 |
 | [approve refund](https://explorer-test.qday.info/tx/0x734985199a21609ce04dad8086e5ca0fd232573a1609fb1453fe2a15d813459c) | `RefundExecuted` | 4,733,522 | 0.100000 | 113,266 | 0.000113266 |
+| [release](https://explorer-test.qday.info/tx/0xeb325430d993ebbdda085e43387a0e0e383f8742b54fabdc21c5bb08ae68cfd8) | `Released` | 4,734,169 | 0.100000 | 86,177 | 0.000086177 |
+
+Remaining order escrow after release · 0 tUSD8.
 
 ## v7-reject-20261203
 
 Order `0x64caaac0d39b5247c2118c42069de400ae370c55ad228b62f6704bb29396d1ab` · rejected intake. [Order link](https://aevum-return-ledger.vercel.app/order/0x64caaac0d39b5247c2118c42069de400ae370c55ad228b62f6704bb29396d1ab)
 
-Registered claims at block 4,733,534 · 0.
+Registered claims at block 4,734,175 · 0.
 
 | Transaction | Event | Block | tUSD8 moved | Gas used | Fee (tQDAY) |
 |---|---|---:|---:|---:|---:|
 | [create order](https://explorer-test.qday.info/tx/0x704b354e0a0ef9d6087a2a0d355c79a5962ad64f4306b8e76eb6c6f9fd0d0c9a) | `OrderCreated` | 4,733,530 | 0.000000 | 113,871 | 0.000113871 |
 | [deposit](https://explorer-test.qday.info/tx/0x5b8f2fb602ddc17e5fba45b15c7f5e8e8bbba768f0275ace80ce1e6ffa3b7c0f) | `Paid` | 4,733,534 | 0.200000 | 174,245 | 0.000174245 |
+| [release](https://explorer-test.qday.info/tx/0xc129687cadd33400de15574725dfa10c70ab5ed7cad4e081c63bf126313202c8) | `Released` | 4,734,175 | 0.200000 | 86,165 | 0.000086165 |
+
+Remaining order escrow after release · 0 tUSD8.
 
 ## v7-checkout-20261203
 
