@@ -1,8 +1,8 @@
 import Link from "next/link";
 import { zeroAddress, type Address, type Hex } from "viem";
-import { addressUrl, links } from "@aevum-kit/aevum";
+import { addressUrl, links, txUrl } from "@aevum-kit/aevum";
 import { demo, deployment } from "@/lib/live-demo";
-import { findLiveReturn } from "@/lib/live-returns";
+import { findCheckout, findLiveReturn } from "@/lib/live-returns";
 import { readLedgerOrder } from "@/lib/return-ledger";
 import { LiveEvidence } from "./LiveEvidence";
 import { AgentDecisionLog } from "./AgentDecisionLog";
@@ -67,6 +67,7 @@ export async function LiveOrder({ ledger, orderId, page, snapshotBlock }: {
   const path = `/order/${orderId}`;
   const isDemo = orderId === demo.order_id && ledger.toLowerCase() === deployment.contract;
   const recordedReturn = findLiveReturn(ledger, orderId, block.number);
+  const checkoutPayment = findCheckout(ledger, orderId, block.number)?.transactions.deposit;
   const latestReturn = isDemo && snapshotBlock === undefined ? findLiveReturn(ledger) : undefined;
   const pagePath = (number: bigint) => `${path}?page=${number}&block=${block.number}`;
 
@@ -96,11 +97,16 @@ export async function LiveOrder({ ledger, orderId, page, snapshotBlock }: {
         </dl>
         <dl className={styles.orderDetails}>
           <div><dt>Merchant</dt><dd><a href={addressUrl(order.merchant)}>{order.merchant}</a></dd></div>
+          {!paid && <div><dt>Order amount</dt><dd>{amount(order.amount)} tUSD8</dd></div>}
           {paid && <div><dt>Refund recipient</dt><dd><a href={addressUrl(order.refundRecipient)}>{order.refundRecipient}</a></dd></div>}
           <div><dt>{paid ? "Returns close" : "Payment due"}</dt><dd>{date(paid ? order.returnsUntil : order.payBefore)}</dd></div>
         </dl>
+        {checkoutPayment && <p className={styles.readNote}>
+          <a href={txUrl(checkoutPayment.tx_hash)}>Payment link transaction · {checkoutPayment.event}</a>
+          {" · "}{checkoutPayment.gas_used.toLocaleString("en-US")} gas
+        </p>}
       </section>
-      {recordedReturn && <RecordedReturn run={recordedReturn} />}
+      {recordedReturn && <RecordedReturn run={recordedReturn} block={snapshotBlock} />}
       <div className={styles.columns}>
         <section className={styles.card}>
           <div className={styles.sectionHead}><h2>Refund decisions</h2>

@@ -43,7 +43,32 @@ Open **Agent decision log** on the order receipt. The recorded Aevum run used bu
 | Buyer-signed 0.15 tUSD8 claim; 0.20 used | The request fit the per-claim cap, but 0.20 + 0.15 exceeded the 0.30 daily cap. | Zero moved. The merchant later approved the same claim manually. [RefundRejected · DailyLimit](https://explorer-test.qday.info/tx/0x8e4fd5445ee7711b97b447f569880ee7605a8869aafe6bc7ed3afdb4a8db7d39) |
 | First 0.20 tUSD8 claim ID submitted again | The claim had already been paid. | Zero moved. [RefundRejected · AlreadyRefunded](https://explorer-test.qday.info/tx/0xb34cf468c967b9f652a0426de8a9aa3a85d5dfe6efd280cef0b4e2f4f28c3126) |
 
-**Recorded Aevum execution** shows the new small order once the operator commits its evidence and rebuilds the app. Inspect the demo intake, rule-based decision, registered buyer-signed claim and any refund receipt. A missing damage record holds a registered claim for human review. A mismatched SKU stops the return before claim registration. Contract caps, session validity and the fixed recipient still control execution. The legacy receipt shows **Synthetic intake** until a run is available. [Operator script](./script/live_return.py) · [Run evidence](./evidence/live-returns.json)
+Open **Recorded Aevum execution** on the v6 order to inspect the demo intake, rule-based decision, signed claim and refund receipt. The comparison uses a separate paid order for each route. Missing evidence holds a registered claim for merchant review. A mismatched SKU ends at intake, with zero registered claims. The buyer-signed claim and contract policy still gate automatic execution. [Operator script](./script/live_return.py)
+
+## Live intake run `v6-live-20261203`
+
+Order `0xa89ba69fa081e7e3985af163dffd2299e57f58b5dad47ea645a16df6302eaa9d` deposited 0.20 tUSD8. The operator runner matched the SKU, found documented damage, and registered the buyer-signed claim. The contract paid 0.10 tUSD8 to the fixed recipient. [Order receipt](https://aevum-return-ledger.vercel.app/order/0xa89ba69fa081e7e3985af163dffd2299e57f58b5dad47ea645a16df6302eaa9d#return-review) · [v6 demo video](https://youtu.be/2ousP4Gi-CQ)
+
+| Transaction | Event | Included block | tUSD8 moved |
+|---|---|---:|---:|
+| [Create order](https://explorer-test.qday.info/tx/0x540b506226f8f7606c5cfc9b9776717fcef6a1217eed744a0c7e59a1eb90ffb4) | `OrderCreated` | 4,724,670 | 0.000000 |
+| [Deposit](https://explorer-test.qday.info/tx/0x9deecd094950a27963a8dc5cd20addc634475eadf85e6d143b11c68455c6d720) | `Paid` | 4,724,674 | 0.200000 |
+| [Register signed claim](https://explorer-test.qday.info/tx/0xfda1296bc85f52610d7272d486274e8ccdd455238226177c36c371f882fb0587) | `RefundRequested` | 4,724,679 | 0.000000 |
+| [Grant session epoch 2](https://explorer-test.qday.info/tx/0x71242056f9c9f0642a1ba9233be9bd70fcfbf44f13d0fee234d170b4b4e620a2) | `SessionGranted` | 4,724,685 | 0.000000 |
+| [Automatic refund](https://explorer-test.qday.info/tx/0x952ecaa75953c867d6479f4d85209df00ac35efc12ba27699f8e3c43a67c17fa) | `RefundExecuted` | 4,724,689 | 0.100000 |
+
+The first receipt set ends at the automatic refund, with 0.10 tUSD8 still held at that block. The live receipt index lists each recorded order, its latest settlement evidence and measured fees. [Live receipt index](./evidence/live-order-receipts.md) · [Evidence JSON](./evidence/live-returns.json)
+
+## Payment-link integration
+
+The merchant creates an order and shares its URL. The buyer signs the exact EIP-3009 authorization in the integrating checkout, and the merchant's relayer submits it. The public link displays the resulting receipt. The demo uses a dedicated order for the payment-link transaction. Open the receipt index for its `Paid` block, gas and Explorer link after the operator records it. [Integration example](./examples/src/return-payment-link.ts) · [Checkout proof](./evidence/live-order-receipts.md)
+
+| Payment and liquidity | tUSD8 in escrow | Window | Gas |
+|---|---:|---:|---:|
+| Measured v6 deposit | 0.20 | 10 minutes | 191,369 gas, 0.000191369 tQDAY |
+| After the v6 automatic refund | 0.10 | Until the same deadline | 135,335 gas for the refund |
+| Payment-link example at planned amount | 0.20 | 10 minutes | Paid receipt records actual gas |
+| After release, without a refund | 0.00 | Deadline passed | Separate settlement receipt |
 
 ## Operating costs
 

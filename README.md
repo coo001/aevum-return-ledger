@@ -6,7 +6,7 @@ Return Ledger extends this starter with tUSD8 return-window escrow, buyer-signed
 
 Open **Open on-chain order** on the app home page or use the path below. The wallet-free page queries Aevum over HTTPS. It shows the latest receipt and links the seven observed actions to their historical block snapshots, Explorer receipts and the downloadable CSV.
 
-From the same home page, **Try live merchant policy** opens the demo merchant's current policy, including its per-claim cap, UTC-day usage, generation, expiry and revocation status. The policy page can also look up another merchant or read a historical block. The order's **Agent decision log** links each observed decision to its inputs, reason and receipt. **Open recorded Aevum return review** appears after an operator run is bundled. The review shows the inputs, decision and receipts on the new order. Until then, the original order offers a **Synthetic intake** exercise. [Live app](https://aevum-return-ledger.vercel.app) · [Judge guide](./JUDGE.md#agent-return-decisions)
+From the same home page, **Try live merchant policy** opens the demo merchant's current policy, including its per-claim cap, UTC-day usage, generation, expiry and revocation status. The policy page can also look up another merchant or read a historical block. The order's **Agent decision log** links each observed decision to its inputs, reason and receipt. **Open recorded Aevum return review** opens the v6 order and its actual Aevum receipts. The expandable **Synthetic walkthrough** offers a separate practice flow. [Live app](https://aevum-return-ledger.vercel.app) · [Judge guide](./JUDGE.md#agent-return-decisions)
 
 ```text
 /order/0x223524b27806b15922c9fb2b39990f6ed9d9efc8fd495708212a03be8d7e1fc7
@@ -28,17 +28,51 @@ Receipt timings include submission and polling. On 2026-12-02 at 11:19:24 UTC th
 
 The contract is `0x39da16012651C453b34703A416053F03Cfd9F472` on chain 44005. Deployment block **4,669,424**, source commit `8fd047de25e229e234ab74181c6b81c902e369d2`. Blockscout reported full source verification with Solidity 0.8.24 and Shanghai. [Verified source](https://explorer-test.qday.info/address/0x39da16012651c453b34703a416053f03cfd9f472?tab=contract) · [Blockscout API](https://explorer-test.qday.info/api/v2/smart-contracts/0x39da16012651c453b34703a416053f03cfd9f472) · [Deployment tx](https://explorer-test.qday.info/tx/0x0cad0ac2228e0f66d805752e416eb3cec009929d001c6acbb690cdd01dfc1661) · [Deployment JSON](./evidence/deployment-0x39da16012651c453b34703a416053f03cfd9f472.json)
 
+## Live intake run `v6-live-20261203`
+
+Order `0xa89ba69fa081e7e3985af163dffd2299e57f58b5dad47ea645a16df6302eaa9d` deposited 0.20 tUSD8. The operator runner matched the SKU, found documented damage, and registered the buyer-signed claim. The contract paid 0.10 tUSD8 to the fixed recipient. [Order receipt](https://aevum-return-ledger.vercel.app/order/0xa89ba69fa081e7e3985af163dffd2299e57f58b5dad47ea645a16df6302eaa9d#return-review) · [v6 demo video](https://youtu.be/2ousP4Gi-CQ)
+
+| Transaction | Event | Included block | tUSD8 moved |
+|---|---|---:|---:|
+| [Create order](https://explorer-test.qday.info/tx/0x540b506226f8f7606c5cfc9b9776717fcef6a1217eed744a0c7e59a1eb90ffb4) | `OrderCreated` | 4,724,670 | 0.000000 |
+| [Deposit](https://explorer-test.qday.info/tx/0x9deecd094950a27963a8dc5cd20addc634475eadf85e6d143b11c68455c6d720) | `Paid` | 4,724,674 | 0.200000 |
+| [Register signed claim](https://explorer-test.qday.info/tx/0xfda1296bc85f52610d7272d486274e8ccdd455238226177c36c371f882fb0587) | `RefundRequested` | 4,724,679 | 0.000000 |
+| [Grant session epoch 2](https://explorer-test.qday.info/tx/0x71242056f9c9f0642a1ba9233be9bd70fcfbf44f13d0fee234d170b4b4e620a2) | `SessionGranted` | 4,724,685 | 0.000000 |
+| [Automatic refund](https://explorer-test.qday.info/tx/0x952ecaa75953c867d6479f4d85209df00ac35efc12ba27699f8e3c43a67c17fa) | `RefundExecuted` | 4,724,689 | 0.100000 |
+
+The first receipt set ends at the automatic refund, with 0.10 tUSD8 still held at that block. The live receipt index lists each recorded order, its latest settlement evidence and measured fees. [Live receipt index](./evidence/live-order-receipts.md) · [Evidence JSON](./evidence/live-returns.json)
+
 ## Merchant demand
 
 MoonPay Commerce supports direct peer-to-peer checkout with USDC. It directs buyers to the merchant for refunds and gives merchants a transaction dashboard with refunds and CSV export. Shopify Payments also documents wallet-based USDC checkout, merchant payout options and order refunds. These are workflows a wallet-first shop already has to operate. [MoonPay Commerce FAQ](https://support.moonpay.com/en/articles/466267-moonpay-commerce-faqs) · [Shopify USDC checkout and refunds](https://help.shopify.com/en/manual/payments/shopify-payments/local-payment-methods/usdc-payments#refunds-when-accepting-usdc-payments)
 
 A pilot would compare manual review time and order reconciliation before and after adding a capped refund policy, alongside checkout completion and the time each payment stays in escrow. Merchant adoption, willingness to fund escrow and willingness to pay remain open questions.
 
-## Record an operator-funded return
+## Add Return Ledger to a payment link
 
-Use `script/live_return.py` with Python 3 and Foundry. The `plan` command reads the Aevum buyer's live balance, gas and proposed amounts without a wallet. `run` takes a unique `--run-id`, the same intake fields, and three operator-owned Foundry accounts and password-file paths. The command help lists the role-specific flags. Each deposit is limited to the available balance and 0.20 tUSD8, with a minimum of 0.02 and a claim for half the deposit. The runner is pinned to this deployment and the three demo addresses.
+Create an order with the exact tUSD8 amount, payment deadline and return window. Save the order ID with your shop order and share `paymentLink(origin, orderId)`. The same link opens the public order details before payment and the receipt after payment. In your checkout integration, the buyer authorizes the EIP-3009 deposit with their wallet. Your relayer submits the authorization, waits for `Paid` and records the Explorer receipt. [TypeScript example](./examples/src/return-payment-link.ts)
 
-Matching SKUs with documented damage trigger signed claim registration and a policy check before refund submission. Missing evidence registers a claim for merchant review. An unrecognised SKU ends at intake after the deposit. The outcome and verified transaction receipts are written to the evidence index. Re-run with the same ID and inputs after an interruption. The runner stops at the return decision, so the remaining escrow becomes releasable when the return window closes. [Evidence index](./evidence/live-returns.json) · [Operator script](./script/live_return.py)
+```ts
+import { paymentLink, prepareLinkedPayment } from "./examples/src/return-payment-link";
+
+const url = paymentLink(publicReceiptOrigin, orderId);
+const call = await prepareLinkedPayment(url, {
+  client, wallet: buyerWallet, account: buyer, ledger, refundRecipient: buyer, validBefore,
+}, expectedMerchant);
+// In the merchant's private relayer, submit call with writeContract and wait for Paid.
+```
+
+Use Aevum Testnet, the configured ledger, and your authenticated merchant address. Confirm order amount, recipient and deadline with the buyer before signing. The demo's `checkout-open` links a created order and `checkout` verifies the link before signing and recording one payment. [Checkout transaction and fee in the receipt index](./evidence/live-order-receipts.md)
+
+- MoonPay Commerce documents merchant refunds and a transaction CSV for direct wallet payments. Return Ledger attaches the signed claim and decision to the original order.
+- Shopify documents wallet checkout, refunds and merchant payouts. Return Ledger adds a revocable automatic refund cap and holds the unrefunded order balance until the return deadline.
+- For reconciliation, the original Return Ledger demo CSV brings the payment, decisions and payout into one order trail. [MoonPay Commerce FAQ](https://support.moonpay.com/en/articles/466267-moonpay-commerce-faqs) · [Shopify USDC checkout and refunds](https://help.shopify.com/en/manual/payments/shopify-payments/local-payment-methods/usdc-payments#refunds-when-accepting-usdc-payments) · [Example CSV](./evidence/demo-live-20261202-a.csv)
+
+## Record operator-funded returns
+
+Use `script/live_return.py` with Python 3 and Foundry. Read the buyer balance and gas first with `plan --run-id <id> --orders 3`. The aggregate plan reserves up to 0.60 tUSD8 for three orders, with up to 0.20 per order. `run` takes the intake fields and three local Foundry accounts. Matching SKUs with documented damage register a signed claim before an automatic refund policy check. Missing evidence registers a claim and stops for a separate `approve` command. A SKU mismatch stops before any claim is registered.
+
+Use `settle` after each return deadline to release the remaining tUSD8 to the merchant and record zero order escrow. Use `extend-session` to grant the demo key a later expiry at the existing 0.10 per-claim and 0.30 UTC-day caps. Use `report` to regenerate the linked receipt table from the verified journal index. Re-run with the same ID and inputs after an interruption. [Operator script and flags](./script/live_return.py) · [Evidence index](./evidence/live-returns.json)
 
 ## Run the public read pages locally
 

@@ -312,6 +312,8 @@
 }
 
 .evidence { margin-block: 1.15rem; }
+.walkthroughSummary { cursor: pointer; font-weight: 650; }
+.evidence[open] > .walkthroughSummary { margin-bottom: 1rem; }
 .tableScroll { margin-block: .9rem; overflow-x: auto; }
 .evidenceTable { width: 100%; border-collapse: collapse; text-align: left; font-size: .88rem; }
 .evidenceTable th, .evidenceTable td {
