@@ -14,7 +14,7 @@ Each row is a 0.20 tUSD8 order paid on chain 44005. The receipt link opens the w
 | Automatic refund | [`v6-live-20261203`](https://aevum-return-ledger.vercel.app/order/0xa89ba69fa081e7e3985af163dffd2299e57f58b5dad47ea645a16df6302eaa9d) | [Automatic refund, block 4,724,689](https://explorer-test.qday.info/tx/0x952ecaa75953c867d6479f4d85209df00ac35efc12ba27699f8e3c43a67c17fa) | 0.10 | 0.10 | 0.00 |
 | Held, then merchant-approved | [`v7-hold-20261203`](https://aevum-return-ledger.vercel.app/order/0xb6bd28d8c3b0e33a34d6125e2733491a179298d69b6da03e80935062b0a5a5db) | [Merchant approval, block 4,733,522](https://explorer-test.qday.info/tx/0x734985199a21609ce04dad8086e5ca0fd232573a1609fb1453fe2a15d813459c) | 0.10 | 0.10 | 0.00 |
 | Rejected at intake, no claim | [`v7-reject-20261203`](https://aevum-return-ledger.vercel.app/order/0x64caaac0d39b5247c2118c42069de400ae370c55ad228b62f6704bb29396d1ab) | [Full settlement, block 4,734,175](https://explorer-test.qday.info/tx/0xc129687cadd33400de15574725dfa10c70ab5ed7cad4e081c63bf126313202c8) | 0.00 | 0.20 | 0.00 |
-| Payment link, no return | [`v7-checkout-20261203`](https://aevum-return-ledger.vercel.app/order/0x82a087b7656b8afee8e41cea03a3cfa4b0d6432c140a7cad8d8f591b0baf32c5) | [Link payment, block 4,733,547](https://explorer-test.qday.info/tx/0x7f203c209363444b880c11e5274d9576800af9b2827b3abaaeb3e90b8208a7e8) | 0.00 | pending | 0.20 |
+| Payment link, no return | [`v7-checkout-20261203`](https://aevum-return-ledger.vercel.app/order/0x82a087b7656b8afee8e41cea03a3cfa4b0d6432c140a7cad8d8f591b0baf32c5) | [Link payment, block 4,733,547](https://explorer-test.qday.info/tx/0x7f203c209363444b880c11e5274d9576800af9b2827b3abaaeb3e90b8208a7e8) | 0.00 | 0.20 | 0.00 |
 <!-- orders:end -->
 
 The original seven-action demo order (1.20 deposited, 0.35 refunded, 0.85 settled, two denials that moved zero) is in [Inspect the testnet demo](#inspect-the-testnet-demo). Fees for every transaction above are in the [receipt index](./evidence/live-order-receipts.md), and per-path totals are in [Measured cost per path](#measured-cost-per-path).
@@ -89,7 +89,7 @@ Totals are summed from the receipts in [`evidence/live-returns.json`](./evidence
 | Automatic refund | 5 · create + deposit + claim + refund + release | 637,883 | 0.000637883 | 10 min |
 | Held, then merchant-approved | 5 · create + deposit + claim + approval + release | 598,722 | 0.000598722 | 10 min |
 | Rejected at intake, no claim | 3 · create + deposit + release | 374,281 | 0.000374281 | 10 min |
-| Payment link, no return | 2 · create + deposit (release pending) | 288,160 | 0.000288160 | 10 min |
+| Payment link, no return | 3 · create + deposit + release | 369,537 | 0.000369537 | 10 min |
 <!-- costs:end -->
 
 The session grant is a merchant-wide policy transaction, not a per-order cost: 45,440 gas for the epoch 2 grant recorded with the first order. tQDAY is a testnet token with no market price, so these figures compare paths in gas and do not estimate a mainnet cost. The demo orders used a 10-minute return window. During that window the unrefunded balance stays in escrow, which is the working-capital cost a merchant would weigh against the review time saved.

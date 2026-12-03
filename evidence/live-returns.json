@@ -459,6 +459,26 @@
         "moved_tusd8": "0.200000",
         "submitted_to_receipt_seconds": 3.1,
         "snapshot_path": "/order/0x82a087b7656b8afee8e41cea03a3cfa4b0d6432c140a7cad8d8f591b0baf32c5?block=4733547"
+      },
+      "release": {
+        "from": "0xA4E6E9f41BA2615Fd1C89348Bd8b86e93fAf301b",
+        "nonce": 16,
+        "gas_limit": 109390,
+        "gas_price_wei": 1000000000,
+        "tx_hash": "0xcdea440bc904f7915ea97204d8da84096cf45406bc2e4b6e4a757c4b2095c69a",
+        "tx_url": "https://explorer-test.qday.info/tx/0xcdea440bc904f7915ea97204d8da84096cf45406bc2e4b6e4a757c4b2095c69a",
+        "submitted_at_unix": 1796266732.73315,
+        "block": 4736782,
+        "block_hash": "0xc0a0f6b982974eccd3793a46db21a26050f70bf1b169281c48200163dd8e7f15",
+        "gas_used": 81377,
+        "fee_wei": 81377000000000,
+        "receipt_status": 1,
+        "event": "Released",
+        "decision": null,
+        "log_index": 1,
+        "moved_tusd8": "0.200000",
+        "submitted_to_receipt_seconds": 2.88,
+        "snapshot_path": "/order/0x82a087b7656b8afee8e41cea03a3cfa4b0d6432c140a7cad8d8f591b0baf32c5?block=4736782"
       }
     },
     "checkout": true,
@@ -468,6 +488,12 @@
       "outcome": "paid_from_link",
       "block": 4733547,
       "policy_reason": null
+    },
+    "settlement": {
+      "refunded_units": 0,
+      "released_units": 200000,
+      "order_escrow_units": 0,
+      "block": 4736782
     }
   }
 ]

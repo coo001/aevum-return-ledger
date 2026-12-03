@@ -53,6 +53,9 @@ Order `0x82a087b7656b8afee8e41cea03a3cfa4b0d6432c140a7cad8d8f591b0baf32c5` · pa
 |---|---|---:|---:|---:|---:|
 | [create order](https://explorer-test.qday.info/tx/0x7386bb0d18e2e804c745763585070dcc75f9f29572b25840320092d2166d2dd1) | `OrderCreated` | 4,733,541 | 0.000000 | 113,871 | 0.000113871 |
 | [deposit](https://explorer-test.qday.info/tx/0x7f203c209363444b880c11e5274d9576800af9b2827b3abaaeb3e90b8208a7e8) | `Paid` | 4,733,547 | 0.200000 | 174,289 | 0.000174289 |
+| [release](https://explorer-test.qday.info/tx/0xcdea440bc904f7915ea97204d8da84096cf45406bc2e4b6e4a757c4b2095c69a) | `Released` | 4,736,782 | 0.200000 | 81,377 | 0.000081377 |
+
+Remaining order escrow after release · 0 tUSD8.
 
 ## Demo session extension
 
