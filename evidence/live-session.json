@@ -1,0 +1,30 @@
+{
+  "chain_id": 44005,
+  "contract": "0x39da16012651c453b34703a416053f03cfd9f472",
+  "run_id": "v7-session-20261203",
+  "order_path": "/merchant",
+  "expires_at": 1797379200,
+  "previous_epoch": 2,
+  "transactions": {
+    "extend_session": {
+      "from": "0xA4E6E9f41BA2615Fd1C89348Bd8b86e93fAf301b",
+      "nonce": 12,
+      "gas_limit": 53568,
+      "gas_price_wei": 1000000000,
+      "tx_hash": "0x47148e75a9969ec32479ae960e16e5d97df92a3108f9c5d413d2bd81ad0dc1c7",
+      "tx_url": "https://explorer-test.qday.info/tx/0x47148e75a9969ec32479ae960e16e5d97df92a3108f9c5d413d2bd81ad0dc1c7",
+      "submitted_at_unix": 1796263456.131294,
+      "block": 4733554,
+      "block_hash": "0xd16d370882477fe84e72a691a520d3242dbada2536b1bf27fe9857d4ba75bf8f",
+      "gas_used": 44640,
+      "fee_wei": 44640000000000,
+      "receipt_status": 1,
+      "event": "SessionGranted",
+      "decision": null,
+      "log_index": 0,
+      "moved_tusd8": "0.000000",
+      "submitted_to_receipt_seconds": 2.67,
+      "snapshot_path": "/merchant?block=4733554"
+    }
+  }
+}
